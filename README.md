@@ -19,7 +19,7 @@ A plugin for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)
 
 ## Install
 
-You need Node.js 24.22.3 or later (DeepSeek Harness requires it) and git.
+You need Node.js 24.22.3 or later (DeepSeek Harness requires it). The GitHub and local installs also need git.
 
 **1. Get the `dsh` command.** Install DeepSeek Harness 0.3.0-rc.2 or later from npm and check the version:
 
@@ -30,10 +30,16 @@ dsh --version
 
 To skip the global install, replace `dsh` with `npx -y @deepseek-ai/dsh` in every command below.
 
-**2. Add the plugin.** Plugins are installed per profile. `web` is the profile `dsh web` starts; use your own profile name if you run another one. From GitHub, pinned to a release tag so a later push cannot change what you run:
+**2. Add the plugin.** Plugins are installed per profile. `web` is the profile `dsh web` starts; use your own profile name if you run another one. From npm:
 
 ```sh
-dsh plugin --profile web add github:CyrusAurora/dsh-subscriptions-lite#v0.5.3
+dsh plugin --profile web add dsh-subscriptions-lite
+```
+
+Or from GitHub, pinned to a release tag so a later push cannot change what you run:
+
+```sh
+dsh plugin --profile web add github:CyrusAurora/dsh-subscriptions-lite#v0.5.4
 ```
 
 Or from a local checkout. A local install links to the checkout, so its dependencies must be installed there:

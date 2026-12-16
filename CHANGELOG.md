@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.4 – 2026-12-16
+
+- npm publishing is set up for `dsh-subscriptions-lite`. The README lists `dsh plugin --profile web add dsh-subscriptions-lite` as the main install method; the GitHub tag and local checkout stay as alternatives.
+- Added a publish workflow that publishes GitHub releases to npm through trusted publishing, with provenance.
+
 ## 0.5.3 – 2026-12-16
 
 - README: how to get the `dsh` command (`npm install -g @deepseek-ai/dsh` or `npx`), Node.js 24.22.3 as Harness requires, install pinned to the `v0.5.3` tag, opening the `?token=` address, where Settings is, and why the `missing peer` lines are harmless.

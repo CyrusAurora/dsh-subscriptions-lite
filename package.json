@@ -1,6 +1,6 @@
 {
   "name": "dsh-subscriptions-lite",
-  "version": "0.5.3",
+  "version": "0.5.4",
   "type": "module",
   "description": "Grok, Cursor and OpenCode subscriptions plus OpenRouter, CommandCode and Agnes free APIs as providers in a plugin for DeepSeek Harness.",
   "author": "CyrusAurora",
@@ -82,5 +82,9 @@
   },
   "dependencies": {
     "@earendil-works/pi-ai": "^1.3.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   }
 }

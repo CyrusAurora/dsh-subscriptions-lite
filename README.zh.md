@@ -19,7 +19,7 @@
 
 ## 安装
 
-需要 Node.js 24.22.3 及以上（DeepSeek Harness 的要求）和 git。
+需要 Node.js 24.22.3 及以上（DeepSeek Harness 的要求）。从 GitHub 或本地目录安装时还需要 git。
 
 **1. 装好 `dsh` 命令。** 从 npm 安装 DeepSeek Harness 0.3.0-rc.2 或更新版本，并确认版本：
 
@@ -30,10 +30,16 @@ dsh --version
 
 不想全局安装，就把下面每条命令里的 `dsh` 换成 `npx -y @deepseek-ai/dsh`。
 
-**2. 安装插件。** 插件按 profile 安装，`dsh web` 启动的就是 `web` 这个 profile；用别的 profile 就换成它的名字。从 GitHub 安装，固定到发布 tag，之后的提交不会改变你运行的代码：
+**2. 安装插件。** 插件按 profile 安装，`dsh web` 启动的就是 `web` 这个 profile；用别的 profile 就换成它的名字。从 npm 安装：
 
 ```sh
-dsh plugin --profile web add github:CyrusAurora/dsh-subscriptions-lite#v0.5.3
+dsh plugin --profile web add dsh-subscriptions-lite
+```
+
+也可以从 GitHub 安装，固定到发布 tag，之后的提交不会改变你运行的代码：
+
+```sh
+dsh plugin --profile web add github:CyrusAurora/dsh-subscriptions-lite#v0.5.4
 ```
 
 也可以从本地目录安装。本地安装是链接到这个目录，所以依赖要装在这个目录里：
