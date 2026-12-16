@@ -1,0 +1,4 @@
+# dsh-subscriptions-lite bundle layer: one package-root row.
+- insert:
+    - id: subs-root
+      name: dsh-subscriptions-lite

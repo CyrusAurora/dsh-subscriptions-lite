@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "订阅接入",
+    "description": "把 Grok、Cursor、OpenCode 订阅，以及 Agnes、OpenRouter、CommandCode，作为各自独立的模型提供方接入。打开设置，进入订阅接入，即可登录、保存 API Key 并选择模型。令牌和 Key 只保存在本机。Cursor 的代理协议和 OpenCode 的客户端校验可能随上游变化，变化后请求会被拒绝。"
+  }
+}

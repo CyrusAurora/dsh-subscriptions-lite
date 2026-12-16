@@ -1,0 +1,33 @@
+name: Bug report
+description: A provider, the settings page or a model call does not work as expected
+labels: [bug]
+body:
+  - type: dropdown
+    id: provider
+    attributes:
+      label: Provider
+      options: [Grok, Cursor, OpenCode, OpenRouter, CommandCode, Agnes, Settings page / other]
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened and what you expected
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Plugin commit, `dsh --version`, `node -v`, OS
+      placeholder: 46a5811, 0.3.0-rc.2, v24, macOS 15
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Error output
+      description: >-
+        The error shown in DeepSeek Harness, or /tmp/dsh-plugin-load-err.log.
+        Remove tokens, API keys and account emails before posting.
+      render: text

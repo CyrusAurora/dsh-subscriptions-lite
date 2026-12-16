@@ -1,0 +1,86 @@
+{
+  "name": "dsh-subscriptions-lite",
+  "version": "0.5.3",
+  "type": "module",
+  "description": "Grok, Cursor and OpenCode subscriptions plus OpenRouter, CommandCode and Agnes free APIs as providers in a plugin for DeepSeek Harness.",
+  "author": "CyrusAurora",
+  "license": "MIT",
+  "homepage": "https://github.com/CyrusAurora/dsh-subscriptions-lite#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/CyrusAurora/dsh-subscriptions-lite.git"
+  },
+  "bugs": {
+    "url": "https://github.com/CyrusAurora/dsh-subscriptions-lite/issues"
+  },
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "subscriptions",
+    "grok",
+    "cursor",
+    "opencode",
+    "openrouter"
+  ],
+  "exports": {
+    ".": "./root.js",
+    "./grok": "./lib/grok.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json",
+    "./opencode": "./lib/opencode/index.js",
+    "./client": "./lib/client.js",
+    "./cursor": "./lib/cursor/index.js",
+    "./control": "./lib/control.js"
+  },
+  "files": [
+    "LICENSE",
+    "README.md",
+    "README.zh.md",
+    "docs",
+    "cordis.patch.yml",
+    "icon.svg",
+    "lib",
+    "locale",
+    "root.js",
+    "THIRD_PARTY_NOTICES"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-connection",
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-settings"
+      ]
+    }
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "^4.0.1",
+    "@deepseek-ai/dsh-credentials": "^0.3.0-rc.2",
+    "@deepseek-ai/dsh-llm": "^0.3.0-rc.2",
+    "@deepseek-ai/dsh-llm-pi-ai": "^0.3.0-rc.2",
+    "@deepseek-ai/dsh-home-paths": "^0.3.0-rc.2",
+    "@deepseek-ai/schemastery": "^3.18.4",
+    "@deepseek-ai/dsh-tools": "^0.3.0-rc.2",
+    "@deepseek-ai/dsh-settings": "^0.3.0-rc.2",
+    "@deepseek-ai/dsh-client-connection": "^0.3.0-rc.2",
+    "@deepseek-ai/dsh-client-locale": "^0.3.0-rc.2",
+    "@deepseek-ai/dsh-client-ui-settings": "^0.3.0-rc.2",
+    "@deepseek-ai/dsh-client-ui-slots": "^0.3.0-rc.2",
+    "@deepseek-ai/dsh-client-ui-tool": "^0.3.0-rc.2"
+  },
+  "engines": {
+    "node": ">=22.19.0",
+    "dsh": "^0.3.0-rc.2"
+  },
+  "scripts": {
+    "test": "node --test \"test/*.test.mjs\""
+  },
+  "dependencies": {
+    "@earendil-works/pi-ai": "^1.3.0"
+  }
+}
