@@ -75,7 +75,7 @@ function fakeRun(initialFrames = []) {
   }
 }
 
-function makeAdapter(runs) {
+function makeAdapter(runs, overrides = {}) {
   let next = 0
   const created = []
   const adapter = new CursorAdapter({
@@ -92,6 +92,7 @@ function makeAdapter(runs) {
     idleCheckIntervalMs: 1000,
     toolCallSettleMs: 5,
     hangTracePath,
+    ...overrides,
   })
   return { adapter, created }
 }
@@ -104,6 +105,51 @@ async function collect(source) {
 
 function replyText(events) {
   return events.filter((event) => event.type === 'text-delta').map((event) => event.text).join('')
+}
+
+// A run whose frames arrive asynchronously, so a 60s-scale stall can be tested
+// in milliseconds. pause() settles an outstanding next() with undefined, just
+// like the real reader when the adapter stops reading.
+function delayedRun() {
+  const queue = []
+  const waiters = []
+  let paused = false
+  const run = {
+    written: [],
+    responseContentType: 'application/connect+proto',
+    trailers: {},
+    finished: false,
+    frames: {
+      next() {
+        if (paused) return Promise.resolve(undefined)
+        if (queue.length > 0) return Promise.resolve(queue.shift())
+        return new Promise((resolve, reject) => { waiters.push({ resolve, reject }) })
+      },
+      pause() {
+        paused = true
+        while (waiters.length > 0) waiters.shift().resolve(undefined)
+      },
+      finish() { this.pause() },
+      resume() { paused = false },
+      push(...frames) {
+        for (const frame of frames) {
+          const waiter = waiters.shift()
+          if (waiter !== undefined) waiter.resolve(frame)
+          else queue.push(frame)
+        }
+      },
+    },
+    async start() {},
+    writeMessage(payload) { this.written.push(Buffer.from(payload)); return true },
+    async waitForResponse() { return 200 },
+    startHeartbeat() {},
+    abort(error) {
+      this.finished = true
+      while (waiters.length > 0) waiters.shift().reject(error)
+    },
+    close() { this.finished = true },
+  }
+  return run
 }
 
 const firstUser = { role: 'user', content: [{ type: 'text', text: '检查当前日期' }] }
@@ -275,4 +321,55 @@ test('after DSH adopts a compaction summary, the next main step rebuilds from it
   assert.equal(main.finished, true, 'the pre-compaction bridge must be closed')
   assert.ok(Buffer.from(rebuilt.written[0]).toString('utf8').includes('SUMMARY CHECKPOINT'))
   assert.equal(replyText(next), '按摘要继续')
+})
+
+test('a heartbeat-only gap after streamed text waits for a late tool call instead of ending the turn', async () => {
+  const run = delayedRun()
+  const { adapter, created } = makeAdapter([run], {
+    progressTimeoutMs: 30,
+    idleTimeoutMs: 5000,
+    idleCheckIntervalMs: 5,
+  })
+  run.frames.push(textFrame('我现在把完整报告写入文件。'))
+  const collecting = collect(adapter.stream({
+    model: 'grok-4.7-xhigh',
+    sessionId: SESSION,
+    messages: [firstUser],
+    tools: TOOLS,
+  }))
+  // The model is still generating a large tool call; Cursor only sends
+  // heartbeats during this gap. The watchdog must not commit the preamble as
+  // the final answer before the mcpArgs frame arrives.
+  setTimeout(() => {
+    run.frames.push(mcpArgsFrame({ callId: 'late-call' }), checkpointFrame(120))
+  }, 150)
+
+  const events = await collecting
+
+  assert.equal(created.length, 1)
+  assert.ok(events.some((event) => event.type === 'block-end' && event.block?.type === 'tool-call'), 'the late tool call must arrive')
+  assert.equal(events.at(-1)?.reason?.kind, 'tool-calls')
+})
+
+test('a slow first frame past the progress timeout is awaited instead of aborting the run', async () => {
+  const run = delayedRun()
+  const { adapter } = makeAdapter([run], {
+    progressTimeoutMs: 30,
+    idleTimeoutMs: 5000,
+    idleCheckIntervalMs: 5,
+  })
+  const collecting = collect(adapter.stream({
+    model: 'grok-4.7-xhigh',
+    sessionId: SESSION,
+    messages: [firstUser],
+    tools: TOOLS,
+  }))
+  setTimeout(() => {
+    run.frames.push(textFrame('迟到的回答'), turnEndedFrame())
+  }, 150)
+
+  const events = await collecting
+
+  assert.equal(replyText(events), '迟到的回答')
+  assert.equal(events.at(-1)?.reason?.kind, 'stop')
 })

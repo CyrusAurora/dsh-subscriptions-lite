@@ -4,6 +4,7 @@
 
 - Cursor: compaction, Timeline report, title and auto-review calls are isolated from the main conversation. They no longer resume or close its live tool bridge, overwrite its checkpoint, or inherit its history as a new user turn. Compaction sees the full transcript without DSH tool schemas.
 - Cursor: a pending tool call resumes only when its own DSH tool result is present; an unmatched bridge is closed and rebuilt instead of sending a fabricated `Tool result not provided` result.
+- Cursor: a 60-second heartbeat-only gap no longer ends the step after partial text or aborts an empty one. Slow models such as `grok-4.7-xhigh` can still be generating a large tool call; the adapter now waits for Cursor's explicit `turnEnded`/end-stream (an idle connection with no frames at all still aborts).
 
 ## 0.5.4 – 2026-12-16
 

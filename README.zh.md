@@ -107,6 +107,7 @@ Grok 和 Cursor 的模型在登录前就会出现在选择器里。用之前先�
 - **OpenCode 返回 429（`FreeUsageLimitError`）：** 匿名免费池按 IP 限流。用 OpenCode CLI 登录（`opencode auth login`），或者过一会儿再试。
 - **Cursor 模型只调用 `run_code` 或 Cursor 自己的工具：** 把代理预设换成标准。
 - **Cursor 长会话反复压缩，或模型说 `Tool result not provided`：** 更新插件并重启 DeepSeek Harness。Cursor 的压缩、Timeline 摘要、标题和审查调用不再共用主对话的 Cursor run。已经写坏摘要的旧会话，请新开会话继续。
+- **Cursor 模型说“现在去写/去调用工具”后轮次直接结束、没有实际动手：** 旧版进度看门狗会在 60 秒只有心跳时结束这一步，但慢模型此时可能仍在生成很大的工具调用。更新插件后，已有部分输出时会继续等 Cursor 明确结束本轮，不再把 60 秒静默当成最终答复。
 - **新勾选的模型不在选择器里：** 开一个新会话。
 
 ## 开发
