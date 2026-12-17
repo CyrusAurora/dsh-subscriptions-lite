@@ -30,7 +30,7 @@ dsh --version
 
 To skip the global install, replace `dsh` with `npx -y @deepseek-ai/dsh` in every command below.
 
-**2. Add the plugin.** Plugins are installed per profile. `web` is the profile `dsh web` starts; use your own profile name if you run another one. From npm:
+**2. Add the plugin.** Plugins are installed per profile. `web` is the profile `dsh web` starts; the DSH Desktop app uses the `desktop` profile. In DSH Desktop, add the plugin from its built-in **Plugins** page (for a local install, choose the checkout directory). In a terminal, use `--profile desktop` instead of `--profile web` for Desktop. From npm:
 
 ```sh
 dsh plugin --profile web add dsh-subscriptions-lite
@@ -52,7 +52,7 @@ dsh plugin --profile web add "$PWD/dsh-subscriptions-lite"
 
 The install prints a list of `missing peer @deepseek-ai/...` lines and may warn about `protobufjs` build scripts. Both are expected: DeepSeek Harness provides those packages itself, and the plugin does not need the protobufjs script. The plugin needs no build step.
 
-**3. Start Harness and open it.**
+**3. Start Harness and open it.** For DSH Desktop, open the app instead of running `dsh web`.
 
 ```sh
 dsh web
@@ -96,7 +96,7 @@ Tool calls always run through DeepSeek Harness. The Cursor provider refuses Curs
 
 - **`dsh: command not found`:** install Harness with `npm install -g @deepseek-ai/dsh`, or put `npx -y @deepseek-ai/dsh` in place of `dsh`.
 - **`error: required option '--profile <name>' not specified`**: `--profile` goes between `plugin` and `add`, as in the commands above.
-- **`ERR_PNPM_IGNORED_BUILDS` for `protobufjs` on a GitHub install:** recent pnpm versions stop on dependencies with install scripts. The plugin does not need that script. Add these lines to `~/.dsh/profiles/web/pnpm-workspace.yaml` (`$DSH_HOME/profiles/web/pnpm-workspace.yaml` if you set `DSH_HOME`) and run the same command again:
+- **`ERR_PNPM_IGNORED_BUILDS` for `protobufjs` on a GitHub install:** recent pnpm versions stop on dependencies with install scripts. The plugin does not need that script. Add these lines to `~/.dsh/profiles/web/pnpm-workspace.yaml` (DSH Desktop uses `~/.dsh/profiles/desktop/pnpm-workspace.yaml`; with `DSH_HOME` set, use `$DSH_HOME/profiles/...`) and run the same command again:
   ```yaml
   allowBuilds:
     protobufjs: false

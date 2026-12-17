@@ -30,7 +30,7 @@ dsh --version
 
 不想全局安装，就把下面每条命令里的 `dsh` 换成 `npx -y @deepseek-ai/dsh`。
 
-**2. 安装插件。** 插件按 profile 安装，`dsh web` 启动的就是 `web` 这个 profile；用别的 profile 就换成它的名字。从 npm 安装：
+**2. 安装插件。** 插件按 profile 安装：`web` 是 `dsh web` 使用的 profile，DSH 桌面版使用 `desktop` profile。桌面版在应用内的 **插件** 页安装（本地目录就选择 clone 出来的目录）；如果在终端里给桌面版安装，把下面命令的 `--profile web` 换成 `--profile desktop`。从 npm 安装：
 
 ```sh
 dsh plugin --profile web add dsh-subscriptions-lite
@@ -52,7 +52,7 @@ dsh plugin --profile web add "$PWD/dsh-subscriptions-lite"
 
 安装时会列出一串 `missing peer @deepseek-ai/...`，还可能提示 `protobufjs` 的构建脚本被忽略。这两种都正常：这些包由 DeepSeek Harness 自己提供，插件也用不到 protobufjs 的脚本。插件不需要构建。
 
-**3. 启动并打开 Harness。**
+**3. 启动并打开 Harness。** 用 DSH 桌面版的话直接打开桌面应用，不用运行 `dsh web`。
 
 ```sh
 dsh web
@@ -96,7 +96,7 @@ Grok 和 Cursor 的模型在登录前就会出现在选择器里。用之前先�
 
 - **`dsh: command not found`：** 用 `npm install -g @deepseek-ai/dsh` 安装 Harness，或者把 `dsh` 换成 `npx -y @deepseek-ai/dsh`。
 - **`error: required option '--profile <name>' not specified`**：`--profile` 要写在 `plugin` 和 `add` 之间，照上面的命令写即可。
-- **从 GitHub 安装时报 `ERR_PNPM_IGNORED_BUILDS`（`protobufjs`）：** 较新的 pnpm 遇到带安装脚本的依赖会停下来，本插件用不到这个脚本。在 `~/.dsh/profiles/web/pnpm-workspace.yaml`（设置了 `DSH_HOME` 就是 `$DSH_HOME/profiles/web/pnpm-workspace.yaml`）里加上下面两行，再运行一次同样的命令：
+- **从 GitHub 安装时报 `ERR_PNPM_IGNORED_BUILDS`（`protobufjs`）：** 较新的 pnpm 遇到带安装脚本的依赖会停下来，本插件用不到这个脚本。在 `~/.dsh/profiles/web/pnpm-workspace.yaml`（DSH 桌面版用 `~/.dsh/profiles/desktop/pnpm-workspace.yaml`；设置了 `DSH_HOME` 就是 `$DSH_HOME/profiles/...`）里加上下面两行，再运行一次同样的命令：
   ```yaml
   allowBuilds:
     protobufjs: false
