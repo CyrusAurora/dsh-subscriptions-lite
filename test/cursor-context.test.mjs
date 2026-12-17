@@ -1,24 +1,26 @@
-// Cursor's subscription gateway publishes no context window per model, so the
-// adapter reports one conservative value for every model. Over-reporting is the
-// dangerous direction: DSH condenses at min(W x 0.8, W - O - headroom), so an
-// inflated W means no condensing and a request that fails upstream instead of
-// being trimmed. Under-reporting only condenses earlier.
+// Unreported model windows fall back to a conservative value. A window Cursor
+// confirms in a checkpoint is remembered separately by the adapter.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { register } from 'node:module'
 
 register('./stub-loader.mjs', import.meta.url)
 
-const { contextWindowFor, DEFAULT_CONTEXT_WINDOW, CursorAdapter } = await import('../lib/cursor/index.js')
+const { DEFAULT_CONTEXT_WINDOW, CursorAdapter } = await import('../lib/cursor/index.js')
 
-test('every model reports the same conservative window', () => {
+test('unreported model windows default to the conservative window', async () => {
+  const adapter = new CursorAdapter({
+    auth: { async accessToken() { return 't' } },
+    fetchModels: async () => [],
+  })
   for (const id of ['composer-2.5', 'auto', 'claude-fable-5-2-1m', 'gpt-5-4', 'grok-4.7', '']) {
-    assert.equal(contextWindowFor(id), DEFAULT_CONTEXT_WINDOW, id)
+    const resolved = await adapter.resolveModel('cursor-subscription', id)
+    assert.equal(resolved.context.contextWindow, DEFAULT_CONTEXT_WINDOW, id)
   }
   assert.equal(DEFAULT_CONTEXT_WINDOW, 200000)
 })
 
-test('discovery attaches that window to every listed model', async () => {
+test('discovery lists models and resolves each one to the conservative window', async () => {
   const adapter = new CursorAdapter({
     auth: { async accessToken() { return 't' } },
     fetchModels: async () => [
@@ -30,6 +32,7 @@ test('discovery attaches that window to every listed model', async () => {
   const models = await adapter.listModels('cursor-subscription')
   assert.equal(models.length, 3)
   for (const model of models) {
-    assert.equal(model.context.contextWindow, DEFAULT_CONTEXT_WINDOW, model.id)
+    const resolved = await adapter.resolveModel('cursor-subscription', model.id)
+    assert.equal(resolved.context.contextWindow, DEFAULT_CONTEXT_WINDOW, model.id)
   }
 })

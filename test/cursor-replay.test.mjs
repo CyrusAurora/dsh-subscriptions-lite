@@ -60,9 +60,9 @@ async function sentActionFor(messages) {
 }
 
 test('a long history is folded under the replay budget', async () => {
-  const action = await sentActionFor(buildHistory(14, 9000))
-  assert.ok(action.length < 120000, 'action is ' + action.length + ' bytes')
-  assert.match(action, /Earlier steps of this same task, already executed/)
+  const action = await sentActionFor(buildHistory(100, 9000))
+  assert.ok(action.length < 800000, 'action is ' + action.length + ' bytes')
+  assert.match(action, /Earlier turns of this transcript were omitted/)
 })
 
 test('the newest steps keep their full result', async () => {

@@ -60,7 +60,7 @@ test('a compaction checkpoint keeps its own label and text', async () => {
     },
     { role: 'user', content: [{ type: 'text', text: '继续' }] },
   ])
-  assert.match(action, /\[CHECKPOINT\]/)
+  assert.match(action, /\[COMPACTED SUMMARY\]/)
   assert.ok(action.includes('发现三处缺口'), 'the summary text must survive')
   assert.ok(!/\[USER\]\nThis is an automatically generated checkpoint/.test(action), 'a checkpoint is not a user message')
 })
@@ -78,6 +78,6 @@ test('a checkpoint is never folded away, even with a large history', async () =>
   }
   const action = await actionFor(messages)
   assert.match(action, /关键结论：提交 1cf462d 已完成/)
-  assert.match(action, /Earlier steps of this same task/)
+  assert.match(action, /Earlier turns were condensed into the compacted summary below/)
   assert.ok(action.length < 130000, 'action is ' + action.length)
 })

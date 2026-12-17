@@ -11,7 +11,9 @@ its copyright notice and license text, as those licenses require.
 
    Used in: lib/cursor/index.js (Cursor host adapter: login, token refresh,
    Agent protocol client, model discovery) and lib/cursor/proto.js (protobuf
-   wire helpers). Vendored and modified.
+   wire helpers). Vendored and modified, with later fixes and native-tool
+   simulation taken from @xcli-code/dsh-cursor-subscription 0.6.12-mod.6
+   (https://www.npmjs.com/package/@xcli-code/dsh-cursor-subscription, MIT).
 
 MIT License
 

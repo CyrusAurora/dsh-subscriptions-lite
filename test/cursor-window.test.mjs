@@ -14,14 +14,11 @@ const thresholdFor = (window, output) => Math.min(Math.floor(window * 0.8), wind
 
 test('the reported limits match what Cursor serves', () => {
   assert.equal(DEFAULT_CONTEXT_WINDOW, 200000)
-  // Cursor's own error text: "exceeded the 32000 output token maximum".
-  assert.equal(DEFAULT_MAX_TOKENS, 32000)
+  assert.equal(DEFAULT_MAX_TOKENS, 16384)
 })
 
 test('the output cap keeps the condensing trigger above half the window', () => {
-  // The old 64000 put it at 35% of the window, which a single audit turn
-  // exceeded while its tool output was still modest.
   const threshold = thresholdFor(DEFAULT_CONTEXT_WINDOW, DEFAULT_MAX_TOKENS)
-  assert.equal(threshold, 102464)
+  assert.equal(threshold, 118080)
   assert.ok(threshold / DEFAULT_CONTEXT_WINDOW > 0.5)
 })

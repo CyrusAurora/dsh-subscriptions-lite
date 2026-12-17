@@ -65,7 +65,7 @@ dsh web
 点左下角 **更多** → **设置** → **订阅接入**。每个提供方一张卡片，有登录或 API Key、启用开关和模型列表。点 **刷新目录** 后会显示找到了多少个模型，没登录或没填 Key 时会提示先登录或先保存 Key。
 
 - **Grok：** 点 **获取登录码**，打开 xAI 页面输入这个码。路由名是 `xai-sub`，profile 里已有的 `xai` 提供方不受影响。
-- **Cursor：** 点 **浏览器登录**。请使用**标准**代理预设。PTC 预设下模型只能看到 `run_code`，会去调用 Cursor 自己的工具，本插件会拒绝这些调用。
+- **Cursor：** 点 **浏览器登录**。Cursor 自带的 Read、Write、Grep、Shell 调用会翻译成对应的 DeepSeek Harness 工具，仍然经过 Harness 的沙箱、审批和工具卡片。
 - **OpenCode：** 本机 OpenCode CLI 已登录时，插件读取并自动续期这份登录；否则使用匿名免费池，额度更小，并按 IP 地址限流。
 - **OpenRouter、CommandCode、Agnes：** 在卡片上填 API Key。OpenRouter 的免费模型目录不填 Key 也能看到，对话需要 Key。
 
@@ -77,7 +77,7 @@ dsh web
 
 Grok 和 Cursor 的模型在登录前就会出现在选择器里。用之前先在卡片上登录，或者在卡片上取消勾选把它们藏起来。
 
-工具调用始终由 DeepSeek Harness 执行。Cursor 提供方会拒绝 Cursor 自带的 Read、Write、Shell 工具，让模型改用宿主的工具。
+工具调用始终由 DeepSeek Harness 执行。Cursor 自带的 Read、Write、Grep、Shell、Web Fetch 调用会翻译成对应的 DSH 工具，而不是被拒绝，模型可以继续用自己训练时熟悉的工具。
 
 ## 凭据保存在哪里
 
@@ -105,9 +105,8 @@ Grok 和 Cursor 的模型在登录前就会出现在选择器里。用之前先�
 - **页面提示无法创建默认工作区：** 这是 Harness 本身的提示，用 **选择工作区** 选一个文件夹即可。
 - **装好后看不到订阅接入页面：** 先刷新网页。还没有，说明插件加载失败，错误会追加写入 `/tmp/dsh-plugin-load-err.log`。
 - **OpenCode 返回 429（`FreeUsageLimitError`）：** 匿名免费池按 IP 限流。用 OpenCode CLI 登录（`opencode auth login`），或者过一会儿再试。
-- **Cursor 模型只调用 `run_code` 或 Cursor 自己的工具：** 把代理预设换成标准。
 - **Cursor 长会话反复压缩，或模型说 `Tool result not provided`：** 更新插件并重启 DeepSeek Harness。Cursor 的压缩、Timeline 摘要、标题和审查调用不再共用主对话的 Cursor run。已经写坏摘要的旧会话，请新开会话继续。
-- **Cursor 模型说“现在去写/去调用工具”后轮次直接结束、没有实际动手：** 旧版进度看门狗会在 60 秒只有心跳时结束这一步，但慢模型此时可能仍在生成很大的工具调用。更新插件后，已有部分输出时会继续等 Cursor 明确结束本轮，不再把 60 秒静默当成最终答复。
+- **Cursor 模型说“现在去写/去调用工具”后轮次直接结束、没有实际动手：** 更新插件。现在只有心跳的卡顿会从 checkpoint 恢复 Cursor run；Cursor 原生工具也会翻译成 DSH 工具，而不是被拒绝。
 - **新勾选的模型不在选择器里：** 开一个新会话。
 
 ## 开发

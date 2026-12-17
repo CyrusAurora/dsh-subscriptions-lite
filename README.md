@@ -65,7 +65,7 @@ Open the address it prints, `http://127.0.0.1:3080/?token=...`, including the to
 Open **More** (bottom left) → **Settings** → **Subscriptions**. Each provider has its own card with a sign-in or API key field, an enable switch and a model list. **Refresh catalog** reports how many models it found, or asks you to sign in or save a key first.
 
 - **Grok:** click **Get sign-in code**, open the xAI page and enter the code. The provider route is `xai-sub`, so an existing `xai` provider in your profile keeps working.
-- **Cursor:** click **Browser sign-in**. Use the **standard** agent preset. Under the PTC preset the model only sees `run_code` and tries to call Cursor's own tools, which this plugin refuses.
+- **Cursor:** click **Browser sign-in**. Cursor's own Read, Write, Grep and Shell calls are translated to the matching DeepSeek Harness tools, so they still run through the harness's sandbox, approval and tool cards.
 - **OpenCode:** if the OpenCode CLI is signed in on this machine, the plugin uses and refreshes that login. Otherwise it uses the anonymous free pool, which is smaller and rate-limited per IP address.
 - **OpenRouter, CommandCode, Agnes:** paste an API key on the card. OpenRouter's free catalogue is visible before you add a key; chatting needs one.
 
@@ -77,7 +77,7 @@ Choose a workspace, then pick a model from the model picker as usual. Each provi
 
 Grok and Cursor models appear in the picker before you sign in. Sign in on their cards before using them, or uncheck them there to hide them.
 
-Tool calls always run through DeepSeek Harness. The Cursor provider refuses Cursor's own Read, Write and Shell tools so the model uses the host's tools instead.
+Tool calls always run through DeepSeek Harness. Cursor's native Read, Write, Grep, Shell and Web Fetch calls are translated to the matching DSH tools instead of being refused, so the model can keep using the tools it was trained on.
 
 ## Where your credentials live
 
@@ -105,9 +105,8 @@ Tool calls always run through DeepSeek Harness. The Cursor provider refuses Curs
 - **The page says it cannot create a default workspace:** that is Harness itself; pick a folder with **Choose workspace**.
 - **No Subscriptions page after installing:** refresh the page. If it is still missing, the plugin failed to load; the error is appended to `/tmp/dsh-plugin-load-err.log`.
 - **OpenCode answers 429 (`FreeUsageLimitError`):** the anonymous pool is limited per IP address. Sign in with the OpenCode CLI (`opencode auth login`) or wait and try again.
-- **A Cursor model only calls `run_code` or Cursor's own tools:** switch the agent preset to standard.
 - **A long Cursor session keeps compacting, or the model says `Tool result not provided`:** update the plugin and restart DeepSeek Harness. Cursor's compaction, Timeline report, title and review calls no longer share the main conversation's Cursor run. If a session already contains a corrupted summary, start a new session for it.
-- **A Cursor model says it is about to write or call a tool, then the turn ends without doing it:** the progress watchdog used to end a step after 60 seconds of heartbeats. A slow model can still be generating a large tool call. Update the plugin; it now waits for Cursor's explicit turn end after partial output.
+- **A Cursor model says it is about to write or call a tool, then the turn ends without doing it:** update the plugin. A heartbeat-only stall is now recovered by resuming the Cursor run from its checkpoint; native Cursor tools are translated to DSH tools instead of being declined.
 - **A newly checked model is not in the picker:** start a new session.
 
 ## Development

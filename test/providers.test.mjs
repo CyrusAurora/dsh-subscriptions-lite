@@ -45,6 +45,7 @@ test('commandcode free filter only accepts the :free suffix', () => {
 })
 
 test('cursor refusal text names the DSH alternative', () => {
-  assert.match(TOOL_REJECT_REASON, /run_code/)
+  assert.doesNotMatch(TOOL_REJECT_REASON, /run_code/)
+  assert.match(TOOL_REJECT_REASON, /MCP tools/)
   assert.match(TOOL_REJECT_REASON, /not available/i)
 })

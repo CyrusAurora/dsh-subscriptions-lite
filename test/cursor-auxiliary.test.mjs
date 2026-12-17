@@ -325,7 +325,8 @@ test('after DSH adopts a compaction summary, the next main step rebuilds from it
 
 test('a heartbeat-only gap after streamed text waits for a late tool call instead of ending the turn', async () => {
   const run = delayedRun()
-  const { adapter, created } = makeAdapter([run], {
+  const resumed = fakeRun([mcpArgsFrame({ callId: 'late-call' }), checkpointFrame(120)])
+  const { adapter, created } = makeAdapter([run, resumed], {
     progressTimeoutMs: 30,
     idleTimeoutMs: 5000,
     idleCheckIntervalMs: 5,
@@ -337,23 +338,17 @@ test('a heartbeat-only gap after streamed text waits for a late tool call instea
     messages: [firstUser],
     tools: TOOLS,
   }))
-  // The model is still generating a large tool call; Cursor only sends
-  // heartbeats during this gap. The watchdog must not commit the preamble as
-  // the final answer before the mcpArgs frame arrives.
-  setTimeout(() => {
-    run.frames.push(mcpArgsFrame({ callId: 'late-call' }), checkpointFrame(120))
-  }, 150)
-
   const events = await collecting
 
-  assert.equal(created.length, 1)
+  assert.equal(created.length, 2)
   assert.ok(events.some((event) => event.type === 'block-end' && event.block?.type === 'tool-call'), 'the late tool call must arrive')
   assert.equal(events.at(-1)?.reason?.kind, 'tool-calls')
 })
 
 test('a slow first frame past the progress timeout is awaited instead of aborting the run', async () => {
   const run = delayedRun()
-  const { adapter } = makeAdapter([run], {
+  const resumed = fakeRun([textFrame('迟到的回答'), turnEndedFrame()])
+  const { adapter } = makeAdapter([run, resumed], {
     progressTimeoutMs: 30,
     idleTimeoutMs: 5000,
     idleCheckIntervalMs: 5,
@@ -364,10 +359,6 @@ test('a slow first frame past the progress timeout is awaited instead of abortin
     messages: [firstUser],
     tools: TOOLS,
   }))
-  setTimeout(() => {
-    run.frames.push(textFrame('迟到的回答'), turnEndedFrame())
-  }, 150)
-
   const events = await collecting
 
   assert.equal(replyText(events), '迟到的回答')
