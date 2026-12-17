@@ -106,6 +106,7 @@ Tool calls always run through DeepSeek Harness. The Cursor provider refuses Curs
 - **No Subscriptions page after installing:** refresh the page. If it is still missing, the plugin failed to load; the error is appended to `/tmp/dsh-plugin-load-err.log`.
 - **OpenCode answers 429 (`FreeUsageLimitError`):** the anonymous pool is limited per IP address. Sign in with the OpenCode CLI (`opencode auth login`) or wait and try again.
 - **A Cursor model only calls `run_code` or Cursor's own tools:** switch the agent preset to standard.
+- **A long Cursor session keeps compacting, or the model says `Tool result not provided`:** update the plugin and restart DeepSeek Harness. Cursor's compaction, Timeline report, title and review calls no longer share the main conversation's Cursor run. If a session already contains a corrupted summary, start a new session for it.
 - **A newly checked model is not in the picker:** start a new session.
 
 ## Development

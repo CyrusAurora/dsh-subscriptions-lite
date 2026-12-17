@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Cursor: compaction, Timeline report, title and auto-review calls are isolated from the main conversation. They no longer resume or close its live tool bridge, overwrite its checkpoint, or inherit its history as a new user turn. Compaction sees the full transcript without DSH tool schemas.
+- Cursor: a pending tool call resumes only when its own DSH tool result is present; an unmatched bridge is closed and rebuilt instead of sending a fabricated `Tool result not provided` result.
+
 ## 0.5.4 – 2026-12-16
 
 - npm publishing is set up for `dsh-subscriptions-lite`. The README lists `dsh plugin --profile web add dsh-subscriptions-lite` as the main install method; the GitHub tag and local checkout stay as alternatives.

@@ -106,6 +106,7 @@ Grok 和 Cursor 的模型在登录前就会出现在选择器里。用之前先�
 - **装好后看不到订阅接入页面：** 先刷新网页。还没有，说明插件加载失败，错误会追加写入 `/tmp/dsh-plugin-load-err.log`。
 - **OpenCode 返回 429（`FreeUsageLimitError`）：** 匿名免费池按 IP 限流。用 OpenCode CLI 登录（`opencode auth login`），或者过一会儿再试。
 - **Cursor 模型只调用 `run_code` 或 Cursor 自己的工具：** 把代理预设换成标准。
+- **Cursor 长会话反复压缩，或模型说 `Tool result not provided`：** 更新插件并重启 DeepSeek Harness。Cursor 的压缩、Timeline 摘要、标题和审查调用不再共用主对话的 Cursor run。已经写坏摘要的旧会话，请新开会话继续。
 - **新勾选的模型不在选择器里：** 开一个新会话。
 
 ## 开发
