@@ -294,29 +294,107 @@ test('SDK login mints a key through Cursor.auth.login and never exposes it in st
   }
   let loginCalls = 0
   let changed = 0
-  const sdk = { Cursor: { auth: { login: async (options) => {
-    loginCalls += 1
-    assert.equal(options.store, null, 'the plugin owns persistence in DSH credentials')
-    assert.equal(options.openBrowser, false)
-    options.onLoginUrl('https://cursor.com/login?challenge=abc')
-    return { apiKey: 'grok_test_secret', email: 'dev@example.com', apiKeyExpiresAtMs: Date.now() + 60000 }
-  } } } }
+  const sdk = { Cursor: {
+    auth: { login: async (options) => {
+      loginCalls += 1
+      assert.equal(options.store, null, 'the plugin owns persistence in DSH credentials')
+      assert.equal(options.openBrowser, false)
+      options.onLoginUrl('https://cursor.com/login?challenge=abc')
+      return { apiKey: 'grok_test_secret', email: 'dev@example.com', apiKeyExpiresAtMs: Date.now() + 60000 }
+    } },
+    me: async () => ({ userId: 42, userEmail: 'dev@example.com' }),
+  } }
   const auth = new index.CursorSdkAuthService(store, { sdk, onChanged: () => { changed += 1 } })
-  assert.deepEqual(await auth.status(), { authenticated: false, provider: 'cursor-subscription', type: 'sdk' })
+  assert.equal((await auth.status()).authenticated, false)
+  assert.deepEqual((await auth.status()).accounts, [])
   let seenUrl
   const credential = await auth.login({ openBrowser: false, onLoginUrl: (url) => { seenUrl = url } })
   assert.equal(loginCalls, 1)
   assert.equal(seenUrl, 'https://cursor.com/login?challenge=abc')
-  assert.equal(stored.apiKey, 'grok_test_secret')
-  assert.equal(stored.email, 'dev@example.com')
-  assert.equal(credential.apiKey, 'grok_test_secret')
+  assert.equal(stored.type, 'sdk')
+  assert.equal(stored.accounts.length, 1)
+  assert.equal(stored.accounts[0].apiKey, 'grok_test_secret')
+  assert.equal(stored.accounts[0].email, 'dev@example.com')
+  assert.equal(credential.authenticated, true)
   assert.equal(changed, 1)
   const status = await auth.status()
-  assert.deepEqual(status, { authenticated: true, provider: 'cursor-subscription', type: 'sdk', email: 'dev@example.com', expiresAt: stored.expiresAt })
+  assert.equal(status.authenticated, true)
+  assert.equal(status.activeAccountId, stored.accounts[0].id)
+  assert.equal(status.accounts.length, 1)
+  assert.equal(status.accounts[0].active, true)
+  assert.equal(status.email, 'dev@example.com')
+  assert.equal(status.accounts[0].expiresAt, stored.accounts[0].expiresAt)
   assert.equal(JSON.stringify(status).includes('grok_test_secret'), false, 'status must never expose the key')
   assert.equal(await auth.apiKey(), 'grok_test_secret')
   await auth.logout()
   assert.equal(await auth.apiKey().then(() => 'bad', (error) => error.code), 'MISSING_CREDENTIAL')
+})
+
+test('two Grok Build accounts can be added, selected, refreshed and removed', async () => {
+  const index = await import('../lib/cursor-sdk/index.js')
+  let raw
+  const credentials = {
+    async resolve() { return raw === undefined ? undefined : { value: raw } },
+    async set(_ref, value) { raw = value },
+    async unset() { raw = undefined },
+  }
+  const store = new index.CursorSdkCredentialStore(credentials, 'CURSOR_SUB_TEST')
+  const logins = [
+    { apiKey: 'key_a', email: 'a@example.com', userId: 1, apiKeyExpiresAtMs: Date.now() + 60000 },
+    { apiKey: 'key_b', email: 'b@example.com', userId: 2, apiKeyExpiresAtMs: Date.now() + 60000 },
+    { apiKey: 'key_a2', email: 'a@example.com', userId: 1, apiKeyExpiresAtMs: Date.now() + 120000 },
+  ]
+  let cursor = 0
+  const sdk = { Cursor: {
+    auth: { login: async () => { const item = logins[cursor++]; return { apiKey: item.apiKey, email: item.email, apiKeyExpiresAtMs: item.apiKeyExpiresAtMs } } },
+    me: async ({ apiKey }) => { const item = logins.find((entry) => entry.apiKey === apiKey); return { userId: item.userId, userEmail: item.email } },
+  } }
+  let changed = 0
+  const auth = new index.CursorSdkAuthService(store, { sdk, onChanged: () => { changed += 1 } })
+  await auth.login()
+  await auth.login()
+  let status = await auth.status()
+  assert.equal(status.accounts.length, 2)
+  assert.deepEqual(status.accounts.map((account) => account.email), ['a@example.com', 'b@example.com'])
+  assert.equal(status.accounts[1].active, true)
+  assert.equal(await auth.apiKey(), 'key_b')
+  const [first, second] = status.accounts
+  await auth.selectAccount(first.id)
+  assert.equal(await auth.apiKey(), 'key_a')
+  assert.equal((await auth.status()).activeAccountId, first.id)
+  assert.equal(changed, 3)
+  await auth.login()
+  status = await auth.status()
+  assert.equal(status.accounts.length, 2, 'the same account is updated, not duplicated')
+  assert.equal(status.accounts[0].active, true)
+  assert.equal(await auth.apiKey(), 'key_a2')
+  await auth.removeAccount(first.id)
+  status = await auth.status()
+  assert.equal(status.accounts.length, 1)
+  assert.equal(status.accounts[0].id, second.id)
+  assert.equal(status.accounts[0].active, true)
+  assert.equal(await auth.apiKey(), 'key_b')
+  await auth.removeAccount(second.id)
+  status = await auth.status()
+  assert.equal(status.authenticated, false)
+  assert.deepEqual(status.accounts, [])
+  assert.equal(raw, undefined)
+})
+
+test('the 0.6.0 single-account credential and old OAuth credential are handled explicitly', async () => {
+  const index = await import('../lib/cursor-sdk/index.js')
+  let raw = JSON.stringify({ type: 'sdk', apiKey: 'legacy_key', email: 'legacy@example.com', expiresAt: Date.now() + 60000 })
+  const credentials = { async resolve() { return { value: raw } }, async set(_ref, value) { raw = value }, async unset() { raw = undefined } }
+  const store = new index.CursorSdkCredentialStore(credentials, 'CURSOR_SUB_TEST')
+  const auth = new index.CursorSdkAuthService(store, { sdk: { Cursor: { me: async () => ({}) } } })
+  const status = await auth.status()
+  assert.equal(status.accounts.length, 1)
+  assert.equal(status.accounts[0].id, 'primary')
+  assert.equal(status.email, 'legacy@example.com')
+  assert.equal(await auth.apiKey(), 'legacy_key')
+  raw = JSON.stringify({ type: 'oauth', access: 'jwt', refresh: 'refresh', expires: Date.now() + 100000 })
+  assert.equal((await auth.status()).authenticated, false)
+  assert.equal((await auth.status()).accounts.length, 0)
 })
 
 test('the browser sign-in coordinator exposes a URL and transitions to authenticated without exposing the key', async () => {
@@ -364,7 +442,12 @@ test('the Cursor RPC routes status, models and login without leaking secrets', a
     logout: async () => { status = { authenticated: false, provider: 'cursor-subscription', type: 'sdk' }; return status },
   }
   const modelsProvider = { listModelsForRpc: async ({ force }) => [{ id: 'grok-4.7', name: 'Grok 4.7', force }] }
-  const handler = index.createCursorSdkRpcHandler({ coordinator, modelsProvider })
+  let selected, removed
+  const accountsProvider = {
+    selectAccount: async (id) => { selected = id; return { activeAccountId: id } },
+    removeAccount: async (id) => { removed = id; return { accounts: [] } },
+  }
+  const handler = index.createCursorSdkRpcHandler({ coordinator, modelsProvider, accountsProvider })
   assert.deepEqual((await handler('status', {})).value.provider, 'cursor-subscription')
   const listed = await handler('models', { force: true })
   assert.equal(listed.value.models[0].force, true)
@@ -373,6 +456,10 @@ test('the Cursor RPC routes status, models and login without leaking secrets', a
   assert.equal(started.value.id, 'f1')
   assert.equal((await handler('login/status', { id: 'f1' })).value.phase, 'waiting_browser')
   assert.equal((await handler('login/cancel', { id: 'f1' })).value.phase, 'cancelled')
+  assert.equal((await handler('account/select', { id: 'account-2' })).value.activeAccountId, 'account-2')
+  assert.equal(selected, 'account-2')
+  assert.deepEqual((await handler('account/remove', { id: 'account-2' })).value.accounts, [])
+  assert.equal(removed, 'account-2')
   const usage = await handler('usage', {})
   assert.equal(usage.value.available, false)
   assert.match(usage.value.error, /official SDK/)

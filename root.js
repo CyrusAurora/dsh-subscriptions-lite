@@ -3,7 +3,6 @@
 // package's `dsh.client` half: subpath entries would each resolve to the same
 // package and be rejected as multiple active sources.
 import { appendFileSync } from 'node:fs'
-import { apply as applyGrok } from './lib/grok.js'
 import { apply as applyOpencode } from './lib/opencode/index.js'
 import { apply as applyCursor } from './lib/cursor-sdk/index.js'
 import { apply as applyControl } from './lib/control.js'
@@ -30,7 +29,6 @@ export function apply(ctx, config = {}) {
       throw error
     }
   }
-  step('grok', () => applyGrok(ctx))
   step('opencode', () => applyOpencode(ctx, config.opencode ?? {}))
   step('cursor', () => applyCursor(ctx, config.cursor ?? {}))
   step('free-api', () => applyFreeApi(ctx))

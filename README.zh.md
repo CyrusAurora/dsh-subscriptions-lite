@@ -1,6 +1,6 @@
 # dsh-subscriptions-lite
 
-[DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 插件：把你的 Grok、Grok Build、OpenCode 订阅，以及 OpenRouter、CommandCode、Agnes 的免费模型，作为模型提供方接进来，在同一个设置页管理。Grok Build 通过官方 `@cursor/sdk` 在本机运行，不需要单独安装 Cursor 或 Grok Build 命令行。
+[DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 插件：把你的 Grok Build、OpenCode 订阅，以及 OpenRouter、CommandCode、Agnes 的免费模型，作为模型提供方接进来，在同一个设置页管理。原来的 Cursor 账号和 Grok 账号都可以通过官方 `@cursor/sdk` 在本机运行 Grok Build，不需要单独安装 Cursor 或 Grok Build 命令行。
 
 [English](README.md)
 
@@ -8,7 +8,6 @@
 
 | 提供方 | 登录方式 | 模型 |
 |---|---|---|
-| Grok | xAI 设备码 | xAI 官方模型目录和思考档位，卡片上显示周额度 |
 | Grok Build (SDK) | 通过官方 `@cursor/sdk` 进行浏览器登录 | SDK 模型目录中的模型和变体组合；上下文、思考强度和快速模式都包含在模型 id 里 |
 | OpenCode | 本机 OpenCode CLI 的登录，或匿名免费池 | OpenCode 的免费模型，目录标明支持图片的模型可以传图 |
 | OpenRouter | API Key | 输入和输出价格都为 0 的模型，OpenRouter 标明支持图片的可以传图 |
@@ -16,6 +15,8 @@
 | Agnes | API Key | Agnes 的模型，支持文本和图片输入 |
 
 > **风险提示：** OpenCode 通道使用的是非官方、逆向得到的客户端接口，随时可能失效，也可能与该服务的条款冲突。Grok Build 通道使用官方 `@cursor/sdk`；该 SDK **不是** MIT 许可，使用须遵守其许可证和 Cursor 的条款，详见 [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES)。
+
+**Grok Build (SDK) 现在是唯一的 Grok 入口。** Grok 和 Cursor 合并后，原来的 Cursor 账号和 Grok 账号都能登录 Grok Build。这张卡片可以保存多个账号：每个账号登录一次，再选择用哪个账号作为当前账号。旧的 xAI 设备码 Grok 通道（`xai-sub`）已退役，不再注册。
 
 ## 安装
 
@@ -64,8 +65,7 @@ dsh web
 
 点左下角 **更多** → **设置** → **订阅接入**。每个提供方一张卡片，有登录或 API Key、启用开关和模型列表。点 **刷新目录** 后会显示找到了多少个模型，没登录或没填 Key 时会提示先登录或先保存 Key。
 
-- **Grok：** 点 **获取登录码**，打开 xAI 页面输入这个码。路由名是 `xai-sub`，profile 里已有的 `xai` 提供方不受影响。
-- **Grok Build (SDK)：** 点 **浏览器登录**，在 Grok Build 页面授权。官方 SDK 会签发一个用户 API Key，插件把它存进 DeepSeek Harness 的凭据库。不需要安装 Cursor 或 Grok Build CLI。之前的 Cursor OAuth 登录不会被复用，升级后需要重新登录。DSH 工具通过 SDK 的 custom-tool 桥提供，仍然经过 DSH 的沙箱、审批和工具卡片。
+- **Grok Build (SDK)：** 点 **浏览器登录**，在 Grok Build 页面授权。原来的 Cursor 账号或 Grok 账号都可以。官方 SDK 会签发一个用户 API Key，插件把它存进 DeepSeek Harness 的凭据库；每登录一次，卡片里就多一个账号。第二个账号点 **添加账号**，要用哪个账号就点它旁边的 **使用**。不需要安装 Cursor 或 Grok Build CLI。之前的 Cursor OAuth 登录和 xAI 设备码登录不会被复用，升级后需要重新登录。DSH 工具通过 SDK 的 custom-tool 桥提供，仍然经过 DSH 的沙箱、审批和工具卡片。
 - **OpenCode：** 本机 OpenCode CLI 已登录时，插件读取并自动续期这份登录；否则使用匿名免费池，额度更小，并按 IP 地址限流。
 - **OpenRouter、CommandCode、Agnes：** 在卡片上填 API Key。OpenRouter 的免费模型目录不填 Key 也能看到，对话需要 Key。
 
@@ -75,13 +75,13 @@ dsh web
 
 先选一个工作区，再像平常一样在模型选择器里选模型。每个提供方只显示卡片上勾选的模型；取消勾选的模型仍留在设置页，随时可以再打开。刷新模型目录不会清掉你的勾选。改完模型列表后，开一个新会话最稳妥。
 
-Grok 的模型在登录前就会出现在选择器里。Grok Build 的模型在官方 SDK 登录后才会出现；点该卡片的 **刷新目录**，再新开会话刷新选择器。
+Grok Build 的模型在官方 SDK 登录后才会出现。有多个账号时，选择器显示当前账号的模型目录。添加或切换账号后点 **刷新目录**，再新开会话刷新选择器。
 
 工具调用始终由 DeepSeek Harness 执行。Grok Build 路径会把当前可用的 DSH 工具作为进程内 custom tool 交给本地 SDK 运行；模型调用工具时，DSH 收到正常的工具调用，在原有沙箱和审批规则下执行，再把结果交回同一个 SDK run。
 
 ## 凭据保存在哪里
 
-- API Key 存在 DeepSeek Harness 的凭据里，不写入设置文件；Grok Build 官方 SDK 登录签发的用户 API Key 也存在这里。
+- API Key 存在 DeepSeek Harness 的凭据里，不写入设置文件；Grok Build 官方 SDK 为每个账号签发的用户 API Key 都存在这里。设置页只会拿到账号 id、邮箱和有效期。
 - 订阅令牌和插件日志存在 `$DSH_HOME/subscriptions-lite/`（默认 `~/.dsh`），目录权限 `0700`，文件权限 `0600`。不要分享或提交这个目录。
 - 除了你正在调用的提供方，插件不向任何地方发送数据。
 
@@ -92,8 +92,10 @@ Grok 的模型在登录前就会出现在选择器里。Grok Build 的模型在�
 - CommandCode 和 OpenCode 的请求带有这些服务要求的客户端版本，对方一改，请求可能被拒，直到插件更新。
 - OpenCode 令牌续期使用 CLI 的设备授权接口。续期失败时先用已保存的令牌，再退回匿名免费池。
 - Grok Build 使用官方 SDK 的**本地**模式，不使用它的云端或 CLI 模式。`@cursor/sdk` 包和平台运行时作为 npm 依赖安装，遵循它们自己的许可证（不是 MIT），没有 vendor 进这个 MIT 项目。
-- 官方 SDK 不提供剩余周套餐额度；Grok Build 卡片显示账号邮箱和 Key 有效期，剩余用量请看 [Grok Build 控制台](https://grok.com/dashboard)。
-- 每次新的用户回合都会根据 DSH 会话记录建立新的本地 SDK agent；压缩、历史编辑和分支会自动反映。旧版逆向 Cursor 适配器保存的模型 id 在新目录中可能不存在；升级后请新开会话，或改选当前可用的 Grok Build 模型。
+- 官方 SDK 不提供剩余周套餐额度；Grok Build 卡片列出各账号邮箱和 Key 有效期，剩余用量请看 [Grok Build 控制台](https://grok.com/dashboard)。
+- 切换账号是显式操作，只影响下一个 SDK run；已经开始的回合继续使用开始时选定的账号。没有自动换号。
+- 每次新的用户回合都会根据 DSH 会话记录建立新的本地 SDK agent；压缩、历史编辑和分支会自动反映。旧版逆向 Cursor 适配器或已退役的 `xai-sub` 提供方保存的模型 id 在新目录中可能不存在；升级后请新开会话，或改选当前可用的 Grok Build 模型。
+- 旧的 xAI OAuth 文件（`$DSH_HOME/subscriptions-lite/xai.json`）不再被读取。用 SDK 登录好之后可以删掉它。
 
 ## 常见问题
 
@@ -108,9 +110,10 @@ Grok 的模型在登录前就会出现在选择器里。Grok Build 的模型在�
 - **页面提示无法创建默认工作区：** 这是 Harness 本身的提示，用 **选择工作区** 选一个文件夹即可。
 - **装好后看不到订阅接入页面：** 先刷新网页。还没有，说明插件加载失败，错误会追加写入 `/tmp/dsh-plugin-load-err.log`。
 - **OpenCode 返回 429（`FreeUsageLimitError`）：** 匿名免费池按 IP 限流。用 OpenCode CLI 登录（`opencode auth login`），或者过一会儿再试。
-- **升级后 Grok Build 显示未登录：** 旧的 Cursor OAuth 登录不能给官方 SDK 使用。重新点 **浏览器登录** 即可，新 SDK Key 会替换旧凭据。不需要单独登录任何 CLI。
-- **Grok Build 登录后没有模型：** 先点 **刷新目录**，再新开会话刷新模型选择器。如果目录仍失败，请退出后重新登录。
-- **Grok Build 运行提示 `not signed in` 或提供方不可用：** 确认 Grok Build 卡片已启用并登录，同时确认 SDK 依赖已随插件安装；不要用安装 Cursor CLI 来排查。
+- **升级后 Grok Build 显示未登录，或者旧的 Grok 卡片不见了：** 旧的 Cursor OAuth 和 xAI 设备码登录都不能给官方 SDK 使用，旧的 Grok 卡片也已经退役。原来的 Cursor 账号和 Grok 账号各点一次 **浏览器登录** 即可，新的 SDK Key 会替换旧凭据。不需要单独登录任何 CLI。
+- **怎么添加第二个账号？** 点 **添加账号**。如果浏览器沿用了上次的登录，请在浏览器里切换账号（或换一个浏览器配置）再完成页面；登录完成后账号会加进卡片。要用哪个账号，就点它旁边的 **使用**。
+- **Grok Build 登录或切换账号后没有模型：** 先点 **刷新目录**，再新开会话刷新模型选择器。如果目录仍失败，先移除这个账号再重新添加。
+- **Grok Build 运行提示 `not signed in` 或提供方不可用：** 确认 Grok Build 卡片已启用且当前账号未过期，同时确认 SDK 依赖已随插件安装；不要用安装 Cursor CLI 来排查。
 - **新勾选的模型不在选择器里：** 开一个新会话。
 
 ## 开发

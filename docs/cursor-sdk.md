@@ -1,8 +1,11 @@
 # Grok Build local SDK adapter
 
-The former Cursor lane is now **Grok Build (SDK)**. It uses the official
+**Grok Build (SDK)** is the single local Grok connection after the Cursor and
+Grok products merged. Both former Cursor accounts and former Grok accounts
+sign in here. It uses the official
 [`@cursor/sdk`](https://www.npmjs.com/package/@cursor/sdk) local Agent instead
-of a reverse-engineered Cursor client protocol.
+of a reverse-engineered Cursor client protocol or the retired xAI device-code
+Grok lane.
 
 ## Packaging and license
 
@@ -13,14 +16,26 @@ of a reverse-engineered Cursor client protocol.
 
 ## Sign-in and credentials
 
-`Cursor.auth.login()` runs the official browser sign-in and mints a user API
-key. `lib/cursor-sdk/index.js` handles the URL/status flow for the settings
-page and stores only the minted key, account email and expiry in DeepSeek
-Harness credentials. The key never goes to the browser page.
+`Cursor.auth.login()` runs the official browser sign-in and mints a per-account
+user API key. `lib/cursor-sdk/index.js` handles the URL/status flow for the
+settings page and stores the accounts in one DeepSeek Harness credential:
 
-The old Cursor OAuth credential is not accepted by the SDK. On upgrade the lane
-shows as signed out until the user clicks **Browser sign-in** again. The new
-SDK credential overwrites the old value at the same credential reference.
+```json
+{ "type": "sdk", "activeId": "<id>", "accounts": [
+  { "id": "<id>", "apiKey": "…", "email": "a@example.com", "expiresAt": 0 }
+] }
+```
+
+Only account ids, emails, expiry dates and the active flag are returned to the
+browser page; API keys never leave the host. A sign-in adds an account, updates
+it if the same `userId`/email signs in again, and makes it active. The card can
+switch or remove accounts. Switching affects the next new user turn; a running
+SDK run keeps the account it started with.
+
+The 0.6.0 single-account JSON shape is still read as a one-account store. The
+previous Cursor OAuth credential and the retired xAI device-code credential are
+not accepted by the SDK. The new SDK store overwrites the old value at the same
+credential reference.
 
 ## How a turn runs
 
@@ -32,6 +47,8 @@ SDK credential overwrites the old value at the same credential reference.
    are passed as `local.customTools`; the SDK runs with `tools: ['mcp']`.
 3. When the model calls a custom tool, the adapter parks its callback, emits a
    normal DSH `tool-call` block and finishes the step with `tool-calls`.
+   Parallel calls that arrive late are kept and handed to DSH in the next
+   segment rather than dropped or rolled into a fabricated error.
 4. DSH executes the tool (sandbox and approval stay in DSH) and calls
    `stream()` again with the tool result. The adapter resolves the parked
    callback and the same SDK run continues in the same turn.
@@ -59,8 +76,14 @@ start a new session after upgrading.
 ## Limits
 
 - Local SDK mode only. This adapter does not create cloud agents.
-- The SDK does not expose remaining weekly plan quota; the settings card shows
-  the account email and key expiry. Use https://grok.com/dashboard for usage.
+- **Old Grok lane retired:** the separate xAI OAuth / `xai-sub` provider is no
+  longer registered by the plugin. Its `xai.json` token file is not read. Both
+  old account types should use this SDK card so there is one pool of local
+  tool-enabled models and one account list.
+- The SDK does not expose remaining weekly plan quota; the settings card lists
+  account emails and key expiries. Use https://grok.com/dashboard for usage.
+- Accounts are selected explicitly. There is no automatic failover or quota
+  rotation between accounts; an in-flight run stays on its starting account.
 - The SDK receives a single serialized DSH transcript per user turn; DSH's
   `temperature` and `stop` controls are currently not forwarded.
 - Unit tests use a fake SDK and never contact Grok Build.

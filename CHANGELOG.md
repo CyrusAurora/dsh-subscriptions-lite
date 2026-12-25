@@ -3,10 +3,11 @@
 ## 0.6.0 – 2026-12-25
 
 - Grok Build (SDK): replaced the reverse-engineered Cursor adapter with local agents from the official `@cursor/sdk` 1.7.0. The SDK and its per-platform runtime are installed as npm dependencies, so the plugin stays self-contained and does not require a separate Cursor or Grok Build CLI.
-- Grok Build (SDK): browser sign-in now uses the official SDK flow and stores the user API key it mints in DSH credentials. The old Cursor OAuth credential and old model ids are not reused; sign in again and start a new session after upgrading.
+- Grok Build (SDK): browser sign-in now uses the official SDK flow and stores the per-account user API keys it mints in DSH credentials. The card can hold multiple accounts (former Cursor and former Grok accounts both work), add more with **Browser sign-in / Add account**, switch the active account and remove one. The old Cursor OAuth credential, the retired xAI credential and old model ids are not reused; sign in again and start a new session after upgrading.
 - Grok Build (SDK): DSH tools are exposed to the SDK run as in-process custom tools. A tool call is handed to DSH as a normal tool-call block; the next DSH step returns its result to the same waiting SDK run, preserving DSH sandbox, approval and tool cards.
 - Grok Build (SDK): each new user turn builds a fresh local SDK agent from the DSH transcript, so compaction, history edits and branches are reflected automatically; auxiliary calls are isolated. The SDK model catalog's parameter variants become selectable DSH model ids.
-- Grok Build (SDK): the settings card shows the account email and key expiry instead of the old quota bars, because the official SDK does not expose remaining weekly plan quota. The official SDK is separately licensed (not MIT); see `THIRD_PARTY_NOTICES`.
+- Grok Build (SDK): the settings card lists the account emails and key expiries, and switches the active account explicitly (no automatic failover), because the official SDK does not expose remaining weekly plan quota. The official SDK is separately licensed (not MIT); see `THIRD_PARTY_NOTICES`.
+- Retired the separate xAI device-code Grok card and its `xai-sub` provider registration. After the Cursor/Grok merger both former account types sign in to Grok Build (SDK), so there is one Grok model provider and one account list; `$DSH_HOME/subscriptions-lite/xai.json` is no longer read.
 - The earlier unreleased fixes to the reverse-engineered Cursor adapter are superseded by this SDK migration.
 
 ## 0.5.4 – 2026-12-16

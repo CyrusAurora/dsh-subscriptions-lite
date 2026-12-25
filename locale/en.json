@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Subscriptions",
-    "description": "Adds Grok, Grok Build, and OpenCode subscriptions, plus Agnes, OpenRouter, and CommandCode, as separate providers. Grok Build runs locally through the official @cursor/sdk installed with this plugin; no separate Cursor/Grok Build CLI is needed. Open Settings, then Subscriptions, to sign in, save keys, and choose models. Tokens and keys stay on this machine. OpenCode's client checks can change and then reject requests."
+    "description": "Adds a multi-account Grok Build subscription and OpenCode, plus Agnes, OpenRouter, and CommandCode, as separate providers. Former Cursor accounts and former Grok accounts both sign in to Grok Build through the official @cursor/sdk installed with this plugin; no separate Cursor/Grok Build CLI is needed. Open Settings, then Subscriptions, to sign in, save keys, and choose models. Tokens and keys stay on this machine. OpenCode's client checks can change and then reject requests."
   }
 }

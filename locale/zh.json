@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "订阅接入",
-    "description": "把 Grok、Grok Build、OpenCode 订阅，以及 Agnes、OpenRouter、CommandCode，作为各自独立的模型提供方接入。Grok Build 通过随插件安装的官方 @cursor/sdk 在本机运行，不需要单独安装 Cursor/Grok Build 命令行。打开设置，进入订阅接入，即可登录、保存 API Key 并选择模型。令牌和 Key 只保存在本机；OpenCode 的客户端校验可能随上游变化，变化后请求会被拒绝。"
+    "description": "把可登录多个账号的 Grok Build 和 OpenCode，以及 Agnes、OpenRouter、CommandCode，作为各自独立的模型提供方接入。原来的 Cursor 账号和 Grok 账号都能通过随插件安装的官方 @cursor/sdk 登录 Grok Build，并在本机运行；不需要单独安装 Cursor/Grok Build 命令行。打开设置，进入订阅接入，即可登录、保存 API Key 并选择模型。令牌和 Key 只保存在本机；OpenCode 的客户端校验可能随上游变化，变化后请求会被拒绝。"
   }
 }
