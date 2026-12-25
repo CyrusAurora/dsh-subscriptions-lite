@@ -1,6 +1,6 @@
 # Grok Build local SDK adapter
 
-**Grok Build (SDK)** is the single local Grok connection after the Cursor and
+**Grok Build** is the single local Grok connection after the Cursor and
 Grok products merged. Both former Cursor accounts and former Grok accounts
 sign in here. It uses the official
 [`@cursor/sdk`](https://www.npmjs.com/package/@cursor/sdk) local Agent instead

@@ -8,7 +8,7 @@
 
 | 提供方 | 登录方式 | 模型 |
 |---|---|---|
-| Grok Build (SDK) | 通过官方 `@cursor/sdk` 进行浏览器登录 | SDK 模型目录中的模型和变体组合；上下文、思考强度和快速模式都包含在模型 id 里 |
+| Grok Build | 通过官方 `@cursor/sdk` 进行浏览器登录 | SDK 模型目录中的模型和变体组合；上下文、思考强度和快速模式都包含在模型 id 里 |
 | OpenCode | 本机 OpenCode CLI 的登录，或匿名免费池 | OpenCode 的免费模型，目录标明支持图片的模型可以传图 |
 | OpenRouter | API Key | 输入和输出价格都为 0 的模型，OpenRouter 标明支持图片的可以传图 |
 | CommandCode | API Key | id 以 `:free` 结尾的模型 |
@@ -16,7 +16,7 @@
 
 > **风险提示：** OpenCode 通道使用的是非官方、逆向得到的客户端接口，随时可能失效，也可能与该服务的条款冲突。Grok Build 通道使用官方 `@cursor/sdk`；该 SDK **不是** MIT 许可，使用须遵守其许可证和 Cursor 的条款，详见 [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES)。
 
-**Grok Build (SDK) 现在是唯一的 Grok 入口。** Grok 和 Cursor 合并后，原来的 Cursor 账号和 Grok 账号都能登录 Grok Build。这张卡片可以保存多个账号：每个账号登录一次，再选择用哪个账号作为当前账号。旧的 xAI 设备码 Grok 通道（`xai-sub`）已退役，不再注册。
+**Grok Build 现在是唯一的 Grok 入口。** Grok 和 Cursor 合并后，原来的 Cursor 账号和 Grok 账号都能登录 Grok Build。这张卡片可以保存多个账号：每个账号登录一次，再选择用哪个账号作为当前账号。旧的 xAI 设备码 Grok 通道（`xai-sub`）已退役，不再注册。
 
 ## 安装
 
@@ -65,7 +65,7 @@ dsh web
 
 点左下角 **更多** → **设置** → **订阅接入**。每个提供方一张卡片，有登录或 API Key、启用开关和模型列表。点 **刷新目录** 后会显示找到了多少个模型，没登录或没填 Key 时会提示先登录或先保存 Key。
 
-- **Grok Build (SDK)：** 点 **浏览器登录**，在 Grok Build 页面授权。原来的 Cursor 账号或 Grok 账号都可以。官方 SDK 会签发一个用户 API Key，插件把它存进 DeepSeek Harness 的凭据库；每登录一次，卡片里就多一个账号。第二个账号点 **添加账号**，要用哪个账号就点它旁边的 **使用**。不需要安装 Cursor 或 Grok Build CLI。之前的 Cursor OAuth 登录和 xAI 设备码登录不会被复用，升级后需要重新登录。DSH 工具通过 SDK 的 custom-tool 桥提供，仍然经过 DSH 的沙箱、审批和工具卡片。
+- **Grok Build：** 点 **浏览器登录**，在 Grok Build 页面授权。原来的 Cursor 账号或 Grok 账号都可以。官方 SDK 会签发一个用户 API Key，插件把它存进 DeepSeek Harness 的凭据库；每登录一次，卡片里就多一个账号。第二个账号点 **添加账号**，要用哪个账号就点它旁边的 **使用**。不需要安装 Cursor 或 Grok Build CLI。之前的 Cursor OAuth 登录和 xAI 设备码登录不会被复用，升级后需要重新登录。DSH 工具通过 SDK 的 custom-tool 桥提供，仍然经过 DSH 的沙箱、审批和工具卡片。
 - **OpenCode：** 本机 OpenCode CLI 已登录时，插件读取并自动续期这份登录；否则使用匿名免费池，额度更小，并按 IP 地址限流。
 - **OpenRouter、CommandCode、Agnes：** 在卡片上填 API Key。OpenRouter 的免费模型目录不填 Key 也能看到，对话需要 Key。
 

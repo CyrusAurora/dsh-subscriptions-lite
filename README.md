@@ -8,7 +8,7 @@ A plugin for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)
 
 | Provider | Sign-in | Models |
 |---|---|---|
-| Grok Build (SDK) | Browser login via the official `@cursor/sdk` | Models and variant combinations from the SDK catalog; context, reasoning effort and fast mode are part of the model id |
+| Grok Build | Browser login via the official `@cursor/sdk` | Models and variant combinations from the SDK catalog; context, reasoning effort and fast mode are part of the model id |
 | OpenCode | Your OpenCode CLI login, or the anonymous free pool | OpenCode's free models; image input where the catalogue allows it |
 | OpenRouter | API key | Models with zero prompt and completion price; image input where OpenRouter lists it |
 | CommandCode | API key | Models whose id ends in `:free` |
@@ -16,7 +16,7 @@ A plugin for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)
 
 > **Risk notice:** The OpenCode lane uses unofficial, reverse-engineered client interfaces. It may stop working at any time and may conflict with that service's terms. The Grok Build lane uses the official `@cursor/sdk`; that SDK is **not** MIT-licensed and is governed by its own license and Cursor's terms. See [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES).
 
-**Grok Build (SDK) is now the only Grok connection.** After Grok and Cursor merged, former Cursor accounts and former Grok accounts can both sign in to Grok Build. The card can hold several accounts; sign in once per account and choose which one is active. The old xAI device-code Grok lane (`xai-sub`) is retired and is no longer registered.
+**Grok Build is now the only Grok connection.** After Grok and Cursor merged, former Cursor accounts and former Grok accounts can both sign in to Grok Build. The card can hold several accounts; sign in once per account and choose which one is active. The old xAI device-code Grok lane (`xai-sub`) is retired and is no longer registered.
 
 ## Install
 
@@ -65,7 +65,7 @@ Open the address it prints, `http://127.0.0.1:3080/?token=...`, including the to
 
 Open **More** (bottom left) → **Settings** → **Subscriptions**. Each provider has its own card with a sign-in or API key field, an enable switch and a model list. **Refresh catalog** reports how many models it found, or asks you to sign in or save a key first.
 
-- **Grok Build (SDK):** click **Browser sign-in** and authorize on the Grok Build page. Either a former Cursor account or a former Grok account works. The official SDK mints a user API key and the plugin stores it in DeepSeek Harness's credential store; each sign-in adds an account to the card. Use **Add account** for the second account, and **Use** to switch the active one. No Cursor or Grok Build CLI is needed. Previous Cursor OAuth and xAI device-code logins are not reused; sign in again after upgrading. DSH tools are offered through the SDK's custom-tool bridge, so they still run through DSH's sandbox, approval and tool cards.
+- **Grok Build:** click **Browser sign-in** and authorize on the Grok Build page. Either a former Cursor account or a former Grok account works. The official SDK mints a user API key and the plugin stores it in DeepSeek Harness's credential store; each sign-in adds an account to the card. Use **Add account** for the second account, and **Use** to switch the active one. No Cursor or Grok Build CLI is needed. Previous Cursor OAuth and xAI device-code logins are not reused; sign in again after upgrading. DSH tools are offered through the SDK's custom-tool bridge, so they still run through DSH's sandbox, approval and tool cards.
 - **OpenCode:** if the OpenCode CLI is signed in on this machine, the plugin uses and refreshes that login. Otherwise it uses the anonymous free pool, which is smaller and rate-limited per IP address.
 - **OpenRouter, CommandCode, Agnes:** paste an API key on the card. OpenRouter's free catalogue is visible before you add a key; chatting needs one.
 

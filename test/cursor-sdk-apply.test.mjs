@@ -30,7 +30,7 @@ test('cursor SDK apply registers one adapter and its loopback RPC without networ
   index.apply(ctx)
   assert.equal(adapters.length, 1)
   assert.deepEqual(adapters[0].providers, ['cursor-subscription'])
-  assert.equal(adapters[0].adapter.providerInfo('cursor-subscription').name, 'Grok Build (SDK)')
+  assert.equal(adapters[0].adapter.providerInfo('cursor-subscription').name, 'Grok Build')
   assert.equal(channels.length, 1)
   assert.equal(channels[0].channel, '/cursor-subscription')
   assert.ok(controllers.cursor && typeof controllers.cursor.republish === 'function')
