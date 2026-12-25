@@ -37,11 +37,13 @@ dsh --version
 dsh plugin --profile web add dsh-subscriptions-lite
 ```
 
-也可以从 GitHub 安装，固定到发布 tag，之后的提交不会改变你运行的代码：
+也可以从 GitHub 的 `main` 分支安装，安装时会取当时最新的提交：
 
 ```sh
-dsh plugin --profile web add github:CyrusAurora/dsh-subscriptions-lite#v0.6.0
+dsh plugin --profile web add github:CyrusAurora/dsh-subscriptions-lite
 ```
+
+在 DSH 桌面版里，同样可以在 **插件 → 添加插件** 中填写这个 GitHub 来源。不需要发布 tag。profile 的锁文件会记录安装时的提交，之后 GitHub 上的新提交不会自动改变已安装版本；想更新时从同一个 GitHub 来源卸载后重新安装即可。
 
 也可以从本地目录安装。本地安装是链接到这个目录，所以依赖要装在这个目录里：
 

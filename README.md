@@ -37,11 +37,13 @@ To skip the global install, replace `dsh` with `npx -y @deepseek-ai/dsh` in ever
 dsh plugin --profile web add dsh-subscriptions-lite
 ```
 
-Or from GitHub, pinned to a release tag so a later push cannot change what you run:
+Or from GitHub's `main` branch, which installs the latest commit at install time:
 
 ```sh
-dsh plugin --profile web add github:CyrusAurora/dsh-subscriptions-lite#v0.6.0
+dsh plugin --profile web add github:CyrusAurora/dsh-subscriptions-lite
 ```
+
+In DSH Desktop the same source can be entered in **Plugins → Add plugin**. No release tag is required. The profile lockfile records the commit that was installed, so later pushes do not change it; remove and reinstall the plugin from the same GitHub source to pick up newer commits.
 
 Or from a local checkout. A local install links to the checkout, so its dependencies must be installed there:
 
