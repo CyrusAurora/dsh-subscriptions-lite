@@ -16,7 +16,7 @@
 - `lib/opencode/` reads the OpenCode CLI's SQLite/auth state and supports plugin-side account selection; `lib/opencode/assets/` must stay byte-identical to upstream.
 - `lib/free-api.js` owns OpenRouter and Agnes; multiple API keys live in one DSH credential as an `api-keys` JSON store. A legacy single key is accepted.
 - `lib/client.js` is the settings page and `lib/control.js` is its snapshot RPC.
-- `lib/cursor/`, `lib/grok.js`, and `lib/grok/` are retired implementations kept for reference; `root.js` does not register them. Do not re-enable them without a product decision.
+- The retired reverse-engineered Cursor adapter and xAI device-code provider source/tests were removed on 2026-12-26; do not recreate those lanes. `lib/cursor-sdk/` is the only Grok implementation.
 - When `.codegraph/` exists it is a local-only index; `codegraph explore` is available for call-path checks.
 
 ## Conventions
@@ -25,4 +25,4 @@
 - Keep settings UI copy functional and short; do not add defensive or explanatory boilerplate.
 - API keys and SDK keys live in DSH credentials; `$DSH_HOME/subscriptions-lite/xai.json` is only for the legacy SuperGrok weekly quota and must remain 0600.
 - `lib/cursor-sdk/models.js` reads local-session `AvailableModels`; `Cursor.models.list` is the Cloud Agents API and is not the local catalog.
-- Verified 2026-12-25: Grok Build pins the legacy SuperGrok login to `displayConfiguration.lockedSelection` = Grok 4.7, context 256k, reasoning_effort medium, fast false. The raw catalog still contains all variants; non-medium effort requests are rejected as `Free (with SuperGrok)`. This is a server entitlement, not missing discovery. See the README troubleshooting entry and `docs/cursor-sdk.md`.
+- Verified 2026-12-25: Grok Build pins the legacy SuperGrok login to `displayConfiguration.lockedSelection` = Grok 4.7, context 256k, reasoning_effort medium, fast false. The raw catalog still contains all variants; non-medium effort requests are rejected with `Model unavailable on Free ... fixed settings`. The paid xAI subscription itself is still active (`subscription_tier_display: SuperGrok`); `Free` is only Grok Build's model-entitlement tier, not the user's xAI subscription status. This is a server entitlement, not missing discovery. See the README troubleshooting entry and `docs/cursor-sdk.md`.

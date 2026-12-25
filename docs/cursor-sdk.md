@@ -88,7 +88,11 @@ raw response still contained 60 models (16 Grok 4.7 variants), but the lock
 pinned Grok 4.7 to `context=256k`, `reasoning_effort=medium`, and `fast=false`.
 Direct requests with low/high/xhigh (Fast off) were rejected with `Model
 unavailable on Free ... fixed settings`. That is a server-side entitlement
-mapping, not missing model discovery. The [official Grok 4.7
+mapping, not missing model discovery, and it is not a statement that the xAI
+subscription is free: on the same check `/v1/settings` returned
+`subscription_tier_display: SuperGrok` and the xAI account held an active
+`GROK_PRO` subscription while the weekly GrokBuild quota continued to apply.
+`Free` is Grok Build's model-entitlement tier label. The [official Grok 4.7
 documentation](https://docs.grok.com/build/agents-window/help/models-and-usage/grok-4-7)
 states that Plus and legacy Start also fix Grok 4.7 at medium; the official
 Unify flow is the account-level path to a plan that offers all effort levels.

@@ -9,7 +9,6 @@ import { register } from 'node:module'
 register('./stub-loader.mjs', import.meta.url)
 
 const { PROVIDERS, parseKeyStore, serializeKeyStore, keyMask } = await import('../lib/free-api.js')
-const { TOOL_REJECT_REASON } = await import('../lib/cursor/index.js')
 
 const provider = (id) => PROVIDERS.find((entry) => entry.id === id)
 
@@ -50,10 +49,4 @@ test('a legacy single key and a multi-key store round-trip through the same cred
 test('an unknown active id falls back to the first stored key', () => {
   const value = JSON.stringify({ type: 'api-keys', activeId: 'gone', accounts: [{ id: 'a', apiKey: 'sk-a' }] })
   assert.equal(parseKeyStore(value).activeId, 'a')
-})
-
-test('cursor refusal text names the DSH alternative', () => {
-  assert.doesNotMatch(TOOL_REJECT_REASON, /run_code/)
-  assert.match(TOOL_REJECT_REASON, /MCP tools/)
-  assert.match(TOOL_REJECT_REASON, /not available/i)
 })

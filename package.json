@@ -24,7 +24,6 @@
   ],
   "exports": {
     ".": "./root.js",
-    "./grok": "./lib/grok.js",
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg",
     "./package.json": "./package.json",
