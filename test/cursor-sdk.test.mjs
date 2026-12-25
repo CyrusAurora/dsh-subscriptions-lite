@@ -447,7 +447,9 @@ test('the Cursor RPC routes status, models and login without leaking secrets', a
     selectAccount: async (id) => { selected = id; return { activeAccountId: id } },
     removeAccount: async (id) => { removed = id; return { accounts: [] } },
   }
-  const handler = index.createCursorSdkRpcHandler({ coordinator, modelsProvider, accountsProvider })
+  let usageForce
+  const usageReader = { read: async ({ force }) => { usageForce = force; return { fetchedAt: 123, accounts: [{ id: 'account-1', available: true, totalPercentUsed: 50 }] } } }
+  const handler = index.createCursorSdkRpcHandler({ coordinator, modelsProvider, accountsProvider, usageReader })
   assert.deepEqual((await handler('status', {})).value.provider, 'cursor-subscription')
   const listed = await handler('models', { force: true })
   assert.equal(listed.value.models[0].force, true)
@@ -460,9 +462,9 @@ test('the Cursor RPC routes status, models and login without leaking secrets', a
   assert.equal(selected, 'account-2')
   assert.deepEqual((await handler('account/remove', { id: 'account-2' })).value.accounts, [])
   assert.equal(removed, 'account-2')
-  const usage = await handler('usage', {})
-  assert.equal(usage.value.available, false)
-  assert.match(usage.value.error, /official SDK/)
+  const usage = await handler('usage', { force: true })
+  assert.equal(usageForce, true)
+  assert.equal(usage.value.accounts[0].totalPercentUsed, 50)
   const bad = await handler('nope', {})
   assert.equal(bad.ok, false)
 })
