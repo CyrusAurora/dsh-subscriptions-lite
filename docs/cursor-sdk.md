@@ -103,19 +103,24 @@ account.
 ## Limits
 
 - Local SDK mode only. This adapter does not create cloud agents.
-- **Old Grok model lane retired:** the separate xAI OAuth / `xai-sub` provider
-  is no longer registered. The saved `xai.json` OAuth file is used only to read
-  the SuperGrok weekly quota; it does not register a model provider. Both old
-  account types use this SDK card and one account list.
-- The SDK itself has no plan-quota method. For Cursor-login accounts the
-  settings card exchanges the SDK user API key for an access token and reads
-  Cursor CLI's `DashboardService/GetCurrentPeriodUsage` endpoint. A weekly
-  cycle means The X Subscription's single shared weekly pool. A monthly cycle
-  belongs to a legacy Cursor plan (Grok / Composer and Other models). After
-  the exchanged token confirms a `grok|` origin, a former Grok / SuperGrok
-  account is matched by the xAI userinfo email and reads the previous
-  `cli-chat-proxy.grok.com/v1/billing?format=credits` weekly quota;
-  that xAI token refreshes automatically. These quota endpoints are not
+- **Old Grok model lane removed:** the separate xAI OAuth / `xai-sub` provider
+  source and its tests were removed. The saved `xai.json` OAuth file is used
+  only to read the xAI SuperGrok weekly meter; it does not register a model
+  provider. Both old account types use this SDK card and one account list.
+- The SDK itself has no plan-quota method. All accounts read the Grok Build
+  included-usage meter through Cursor CLI's read-only
+  `DashboardService/GetCurrentPeriodUsage` endpoint after exchanging the SDK
+  user key. A weekly cycle means The X Subscription's single shared weekly
+  pool. A monthly cycle uses the two-pool presentation (Grok / Composer and
+  Other models). This included-usage meter is what the local SDK calls charge:
+  on 2026-12-26 a 22,642-input-token Grok 4.7 call moved the legacy SuperGrok
+  account from total 0.5% to 3% (auto 1% to 6%) while the xAI weekly meter
+  stayed at 78%. After the exchanged token confirms a `grok|` origin and the
+  xAI userinfo email matches the saved login, the card also shows the separate
+  xAI `cli-chat-proxy.grok.com/v1/billing?format=credits` weekly quota. That is
+  an independent xAI meter, not the charge for current SDK calls; the SuperGrok
+  subscription itself remains active (`subscription_tier_display: SuperGrok`).
+  The xAI token refreshes automatically. These quota endpoints are not
   documented public SDK APIs and may change. Failed reads are per account and
   never block model calls. Quota is cached for about a minute; Refresh catalog
   forces a refresh.

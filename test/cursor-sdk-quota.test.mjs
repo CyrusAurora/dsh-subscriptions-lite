@@ -37,13 +37,13 @@ test('exchange-token subject and cycle length classify the account systems and q
   assert.equal(quotaKind({ billingCycleStart: 0, billingCycleEnd: 31 * 86400000 }), 'cursor-legacy')
 })
 
-test('Grok accounts do not present Cursor legacy placeholder zeros as their quota', async () => {
+test('Grok-origin accounts read the Cursor-side included usage that SDK calls charge', async () => {
   const calls = []
   const store = { read: async () => ({ accounts: [{ id: 'grok', email: 'g@example.com', apiKey: 'key-grok' }] }) }
   const fetchImpl = async (url, init) => {
     calls.push({ url, init })
     if (url === EXCHANGE_URL) return { accessToken: tokenFor('grok|user_g') }
-    return { billingCycleStart: '1797296696196', billingCycleEnd: '1799975096196', planUsage: { totalPercentUsed: 0, autoPercentUsed: 0, apiPercentUsed: 0 } }
+    return { billingCycleStart: '1797296696196', billingCycleEnd: '1799975096196', planUsage: { totalPercentUsed: 3, autoPercentUsed: 6, apiPercentUsed: 0 } }
   }
   const reader = new CursorSdkQuotaReader({ store, fetchImpl, ttlMs: 60_000 })
   const result = await reader.read()
@@ -53,10 +53,12 @@ test('Grok accounts do not present Cursor legacy placeholder zeros as their quot
   assert.equal(calls[1].url, QUOTA_URL)
   assert.equal(calls[1].init.headers.authorization, `Bearer ${tokenFor('grok|user_g')}`)
   const quota = result.accounts[0]
-  assert.equal(quota.kind, 'grok')
-  assert.equal(quota.available, false)
-  assert.equal(quota.reason, 'grok-subscription')
-  assert.equal('totalPercentUsed' in quota, false)
+  assert.equal(quota.kind, 'cursor-legacy')
+  assert.equal(quota.available, true)
+  assert.equal(quota.totalPercentUsed, 3)
+  assert.equal(quota.autoPercentUsed, 6)
+  assert.equal(quota.apiPercentUsed, 0)
+  assert.equal('superGrok' in quota, false)
   assert.equal(JSON.stringify(result).includes('key-grok'), false)
 })
 
@@ -138,7 +140,7 @@ test('a transient network failure is retried once; a permanent failure is not', 
   assert.equal(value.accounts[0].available, true)
 })
 
-test('a SuperGrok login matched by email supplies the Grok account quota without Cursor placeholder calls', async () => {
+test('SuperGrok weekly quota is attached beside the Cursor included-usage meter', async () => {
   const calls = []
   const store = { read: async () => ({ accounts: [
     { id: 'g', email: 'G@Example.com', apiKey: 'key-g' },
@@ -150,21 +152,29 @@ test('a SuperGrok login matched by email supplies the Grok account quota without
     if (url === EXCHANGE_URL) {
       return { accessToken: tokenFor(init.headers.authorization.includes('key-g') ? 'grok|g' : 'auth0|c') }
     }
-    return { enabled: true, billingCycleStart: '1797296696196', billingCycleEnd: '1800153211000', planUsage: { totalPercentUsed: 58, autoPercentUsed: 21, apiPercentUsed: 100 } }
+    const grokAccount = init.headers.authorization === `Bearer ${tokenFor('grok|g')}`
+    return { enabled: true, billingCycleStart: '1797296696196', billingCycleEnd: '1800153211000', planUsage: grokAccount
+      ? { totalPercentUsed: 3, autoPercentUsed: 6, apiPercentUsed: 0 }
+      : { totalPercentUsed: 58, autoPercentUsed: 21, apiPercentUsed: 100 } }
   }
   const reader = new CursorSdkQuotaReader({ store, fetchImpl, superGrok, ttlMs: 0 })
   const result = await reader.read()
   const grok = result.accounts.find((entry) => entry.id === 'g')
-  assert.equal(grok.kind, 'supergrok')
+  const cursor = result.accounts.find((entry) => entry.id === 'c')
+  assert.equal(grok.kind, 'cursor-legacy')
   assert.equal(grok.available, true)
-  assert.equal(grok.totalPercentUsed, 78)
-  assert.equal(grok.billingCycleEnd, 2000)
-  assert.equal(result.accounts.find((entry) => entry.id === 'c').kind, 'cursor-legacy')
+  assert.equal(grok.totalPercentUsed, 3)
+  assert.equal(grok.autoPercentUsed, 6)
+  assert.equal(grok.superGrok.weeklyPercent, 78)
+  assert.equal(grok.superGrok.periodEnd, 2000)
+  assert.equal(cursor.kind, 'cursor-legacy')
+  assert.equal(cursor.totalPercentUsed, 58)
+  assert.equal(cursor.superGrok, undefined)
   assert.equal(calls.filter((call) => call.url === EXCHANGE_URL).length, 2)
-  assert.equal(calls.filter((call) => call.url === QUOTA_URL).length, 1)
+  assert.equal(calls.filter((call) => call.url === QUOTA_URL).length, 2)
 })
 
-test('the same email on Cursor and Grok origins does not turn the Cursor account into SuperGrok', async () => {
+test('the same email keeps the SuperGrok weekly field only on the grok-origin account', async () => {
   const calls = []
   const store = { read: async () => ({ accounts: [
     { id: 'g', email: 'same@example.com', apiKey: 'key-g' },
@@ -176,19 +186,25 @@ test('the same email on Cursor and Grok origins does not turn the Cursor account
     if (url === EXCHANGE_URL) {
       return { accessToken: tokenFor(init.headers.authorization.includes('key-g') ? 'grok|g' : 'auth0|c') }
     }
-    return { enabled: true, billingCycleStart: '1797296696196', billingCycleEnd: '1800153211000', planUsage: { totalPercentUsed: 58, autoPercentUsed: 21, apiPercentUsed: 100 } }
+    const grokAccount = init.headers.authorization === `Bearer ${tokenFor('grok|g')}`
+    return { enabled: true, billingCycleStart: '1797296696196', billingCycleEnd: '1800153211000', planUsage: grokAccount
+      ? { totalPercentUsed: 3, autoPercentUsed: 6, apiPercentUsed: 0 }
+      : { totalPercentUsed: 58, autoPercentUsed: 21, apiPercentUsed: 100 } }
   }
   const reader = new CursorSdkQuotaReader({ store, fetchImpl, superGrok, ttlMs: 0 })
   const result = await reader.read()
   const grok = result.accounts.find((entry) => entry.id === 'g')
   const cursor = result.accounts.find((entry) => entry.id === 'c')
-  assert.equal(grok.kind, 'supergrok')
-  assert.equal(grok.totalPercentUsed, 78)
+  assert.equal(grok.kind, 'cursor-legacy')
+  assert.equal(grok.totalPercentUsed, 3)
+  assert.equal(grok.superGrok.weeklyPercent, 78)
   assert.equal(cursor.kind, 'cursor-legacy')
   assert.equal(cursor.available, true)
+  assert.equal(cursor.totalPercentUsed, 58)
   assert.equal(cursor.apiPercentUsed, 100)
-  assert.equal(calls.filter((call) => call.url === QUOTA_URL).length, 1)
-  assert.equal(calls.find((call) => call.url === QUOTA_URL).authorization, `Bearer ${tokenFor('auth0|c')}`)
+  assert.equal(cursor.superGrok, undefined)
+  assert.equal(calls.filter((call) => call.url === QUOTA_URL).length, 2)
+  assert.equal(calls.find((call) => call.authorization === 'Bearer key-g') !== undefined, true)
 })
 
 

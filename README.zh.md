@@ -63,7 +63,7 @@ dsh web
 
 点左下角 **更多** → **设置** → **订阅接入**。每个提供方一张卡片，有登录或 API Key、启用开关和模型列表。点 **刷新目录** 后会显示找到了多少个模型，没登录或没填 Key 时会提示先登录或先保存 Key。
 
-- **Grok Build：** 点 **浏览器登录**，在 Grok Build 页面授权。原来的 Cursor 账号或 Grok 账号都可以。官方 SDK 会签发一个用户 API Key，插件把它存进 DeepSeek Harness 的凭据库；每登录一次，卡片里就多一个账号。第二个账号点 **添加账号**，要用哪个账号就点它旁边的 **使用**。每个账号下面会显示各自的额度：旧版 Cursor 套餐显示 Grok / Composer 与“其他模型”两个池，共享周额度的套餐显示一个周池，原 Grok / SuperGrok 账号使用已保存的 xAI 登录读取周额度。点 **刷新目录** 会同时刷新额度。不需要安装 Cursor 或 Grok Build CLI。旧的 Cursor OAuth 登录不能用于 SDK，SDK 仍需要重新登录；原 Grok 账号的 xAI 登录只用于读取周额度。DSH 工具通过 SDK 的 custom-tool 桥提供，仍然经过 DSH 的沙箱、审批和工具卡片。
+- **Grok Build：** 点 **浏览器登录**，在 Grok Build 页面授权。原来的 Cursor 账号或 Grok 账号都可以。官方 SDK 会签发一个用户 API Key，插件把它存进 DeepSeek Harness 的凭据库；每登录一次，卡片里就多一个账号。第二个账号点 **添加账号**，要用哪个账号就点它旁边的 **使用**。每个账号下面显示官方 SDK 调用实际扣费的 Grok Build included-usage 额度：旧版 Cursor 套餐显示 Grok / Composer 与“其他模型”两个池，共享周额度的套餐显示一个周池。原 Grok / SuperGrok 账号另外显示一行由已保存 xAI 登录读取的 SuperGrok 周额度；那是 xAI 的独立计量，当前官方 SDK 调用不扣它。点 **刷新目录** 会同时刷新额度。不需要安装 Cursor 或 Grok Build CLI。旧的 Cursor OAuth 登录不能用于 SDK，SDK 仍需要重新登录；原 Grok 账号的 xAI 登录只用于读取周额度。DSH 工具通过 SDK 的 custom-tool 桥提供，仍然经过 DSH 的沙箱、审批和工具卡片。
 - **OpenCode：** 读取本机 OpenCode CLI 保存的登录（不启动 CLI 进程），列出不同账号，可用 **使用** 切换；没有登录时使用额度更小、按 IP 限流的匿名免费池。
 - **OpenRouter、Agnes：** 在卡片上填入 API Key 添加账号；每个提供方可以保存多个 Key，用 **添加 Key**、**使用**、**移除** 管理。OpenRouter 的免费模型目录不填 Key 也能看到，对话需要 Key。
 
@@ -90,7 +90,7 @@ Grok Build 的模型在官方 SDK 登录后才会出现。每个账号用自己�
 - OpenCode 的请求带有该服务要求的客户端版本，对方一改，请求可能被拒，直到插件更新。
 - OpenCode 令牌续期使用 CLI 的设备授权接口。续期失败时先用已保存的令牌，再退回匿名免费池。
 - Grok Build 使用官方 SDK 的**本地**模式，不使用它的云端或 CLI 模式。`@cursor/sdk` 包和平台运行时作为 npm 依赖安装，遵循它们自己的许可证（不是 MIT），没有 vendor 进这个 MIT 项目。
-- 官方 SDK 本身没有套餐额度方法。Cursor 账号通过 Cursor CLI 同款的只读 `DashboardService/GetCurrentPeriodUsage` 接口读取：用账号 Key 换取访问令牌，再由周期长度区分共享周池和旧版月套餐的两个池。原 Grok / SuperGrok 账号先确认 SDK token 的来源是 `grok|` 账号，再按 xAI 登录邮箱匹配，继续用之前的 CLI 代理账单接口读取周额度，xAI token 和邮箱查询自动刷新。这些不是公开文档化的 SDK API，可能随上游变化；某个账号读取失败会单独显示，不影响其他账号或模型调用。额度有约 1 分钟缓存，点 **刷新目录** 会强制刷新。
+- 官方 SDK 本身没有套餐额度方法。所有账号的 Grok Build included-usage 额度都通过 Cursor CLI 同款的只读 `DashboardService/GetCurrentPeriodUsage` 接口读取：用账号 Key 换取访问令牌，再由周期长度区分共享周池和旧版月套餐的两个池。原 Grok / SuperGrok 账号先确认 SDK token 的来源是 `grok|` 账号，再按 xAI 登录邮箱匹配；匹配后额外用之前的 CLI 代理账单接口显示一行 SuperGrok 周额度，这个 xAI 周额度是独立计量，当前官方 SDK 调用不扣它（2026-12-26 实测一次 22,642 输入 token 的 Grok 4.7 调用让 Cursor included usage 从 total 0.5% 增至 3%、auto 1% 增至 6%，xAI 周额度仍为 78%）。xAI token 和邮箱查询自动刷新。这些不是公开文档化的 SDK API，可能随上游变化；某个账号读取失败会单独显示，不影响其他账号或模型调用。额度有约 1 分钟缓存，点 **刷新目录** 会强制刷新。
 - 切换账号是显式操作，只影响下一个 SDK run；已经开始的回合继续使用开始时选定的账号。没有自动换号。
 - 每次新的用户回合都会根据 DSH 会话记录建立新的本地 SDK agent；压缩、历史编辑和分支会自动反映。旧版逆向 Cursor 适配器或已退役的 `xai-sub` 提供方保存的模型 id 在新目录中可能不存在；升级后请新开会话，或改选当前可用的 Grok Build 模型。
 - 旧的 xAI OAuth 文件（`$DSH_HOME/subscriptions-lite/xai.json`）只用于读取原 Grok / SuperGrok 账号的周额度，不再注册模型提供方；保留它才能持续显示这份额度。
@@ -111,7 +111,7 @@ Grok Build 的模型在官方 SDK 登录后才会出现。每个账号用自己�
 - **升级后 Grok Build 显示未登录，或者旧的 Grok 卡片不见了：** 旧的 Cursor OAuth 和 xAI 设备码登录都不能给官方 SDK 使用，旧的 Grok 卡片也已经退役。原来的 Cursor 账号和 Grok 账号各点一次 **浏览器登录** 即可，新的 SDK Key 会替换旧凭据。不需要单独登录任何 CLI。
 - **怎么添加第二个账号？** 点 **添加账号**。如果浏览器沿用了上次的登录，请在浏览器里切换账号（或换一个浏览器配置）再完成页面；登录完成后账号会加进卡片。要用哪个账号，就点它旁边的 **使用**。
 - **Grok Build 登录或切换账号后没有模型：** 先点 **刷新目录**，再新开会话刷新模型选择器。如果目录仍失败，先移除这个账号再重新添加。
-- **SuperGrok 的 Grok 4.7 为什么只有 medium，选不了思考强度？** 2026-12-25 实测：**你的 SuperGrok 订阅有效，不是免费账号。** xAI 的 `/v1/settings` 返回 `subscription_tier_display: SuperGrok`，`/rest/subscriptions` 是 active 的 `GROK_PRO`，周额度也从 SuperGrok 的 GrokBuild 池扣。这里的 `Free` 只是 **Grok Build 侧的模型权益档位**：它把这份 legacy SuperGrok 的模型访问按 Free 级处理。`AvailableModels` 的原始响应有完整的 60 个模型（Grok 4.7 有 16 个变体），但 `displayConfiguration.lockedSelection` 把可用选择锁为 `grok-4.7`、`context=256k`、`reasoning_effort=medium`、`fast=false`。直接发 high / xhigh / low 都返回 `Model unavailable on Free ... fixed settings`。插件的 `xai.json` 只用于读周额度，旧 xAI 模型通道已删除；想在官方拿回思考强度，需要在官方账号里 Unify / 切到 X Subscription。参见 [官方 Grok 4.7 文档](https://docs.grok.com/build/agents-window/help/models-and-usage/grok-4-7)。
+- **SuperGrok 的 Grok 4.7 为什么只有 medium，选不了思考强度？** 2026-12-25/26 实测：**你的 SuperGrok 订阅有效，不是免费账号。** xAI 的 `/v1/settings` 返回 `subscription_tier_display: SuperGrok`，`/rest/subscriptions` 是 active 的 `GROK_PRO`。不过官方 SDK 的模型调用扣的是 Cursor/Grok Build 侧的 included-usage 额度（Free with SuperGrok），不是 SuperGrok 周额度；后者会单独显示，且不随 SDK 调用增加。这里的 `Free` 只是 **Grok Build 侧的模型权益档位**，不是你的 xAI 订阅状态。`AvailableModels` 的原始响应有完整的 60 个模型（Grok 4.7 有 16 个变体），但 `displayConfiguration.lockedSelection` 把可用选择锁为 `grok-4.7`、`context=256k`、`reasoning_effort=medium`、`fast=false`。直接发 high / xhigh / low 都返回 `Model unavailable on Free ... fixed settings`。插件的 `xai.json` 只用于读周额度，旧 xAI 模型通道已删除；想在官方拿回思考强度，需要在官方账号里 Unify / 切到 X Subscription。参见 [官方 Grok 4.7 文档](https://docs.grok.com/build/agents-window/help/models-and-usage/grok-4-7)。
 - **Grok Build 运行提示 `not signed in` 或提供方不可用：** 确认 Grok Build 卡片已启用且当前账号未过期，同时确认 SDK 依赖已随插件安装；不要用安装 Cursor CLI 来排查。
 - **新勾选的模型不在选择器里：** 开一个新会话。
 
