@@ -23,6 +23,10 @@ const ENTRIES = [
   '../lib/opencode/surface.js',
   '../lib/opencode/gateway.js',
   '../lib/cursor/index.js',
+  '../lib/cursor-sdk/index.js',
+  '../lib/cursor-sdk/adapter.js',
+  '../lib/cursor-sdk/models.js',
+  '../lib/cursor-sdk/transcript.js',
 ]
 
 for (const entry of ENTRIES) {

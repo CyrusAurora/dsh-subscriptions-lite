@@ -1,10 +1,13 @@
 # Changelog
 
-## Unreleased
+## 0.6.0 – 2026-12-25
 
-- Cursor: compaction, Timeline report, title and auto-review calls are isolated from the main conversation. They no longer resume or close its live tool bridge, overwrite its checkpoint, or inherit its history as a new user turn. Compaction sees the full transcript without DSH tool schemas.
-- Cursor: a pending tool call resumes only when its own DSH tool result is present; an unmatched bridge is closed and rebuilt instead of sending a fabricated `Tool result not provided` result.
-- Cursor: refreshed the vendored adapter from `@xcli-code/dsh-cursor-subscription` 0.6.12-mod.6. Native Cursor Read/Write/Grep/Shell/Web Fetch calls are translated to DSH tools and answered in Cursor's native result format; a heartbeat-only stall resumes from the Cursor checkpoint instead of ending the turn on the preamble text.
+- Grok Build (SDK): replaced the reverse-engineered Cursor adapter with local agents from the official `@cursor/sdk` 1.7.0. The SDK and its per-platform runtime are installed as npm dependencies, so the plugin stays self-contained and does not require a separate Cursor or Grok Build CLI.
+- Grok Build (SDK): browser sign-in now uses the official SDK flow and stores the user API key it mints in DSH credentials. The old Cursor OAuth credential and old model ids are not reused; sign in again and start a new session after upgrading.
+- Grok Build (SDK): DSH tools are exposed to the SDK run as in-process custom tools. A tool call is handed to DSH as a normal tool-call block; the next DSH step returns its result to the same waiting SDK run, preserving DSH sandbox, approval and tool cards.
+- Grok Build (SDK): each new user turn builds a fresh local SDK agent from the DSH transcript, so compaction, history edits and branches are reflected automatically; auxiliary calls are isolated. The SDK model catalog's parameter variants become selectable DSH model ids.
+- Grok Build (SDK): the settings card shows the account email and key expiry instead of the old quota bars, because the official SDK does not expose remaining weekly plan quota. The official SDK is separately licensed (not MIT); see `THIRD_PARTY_NOTICES`.
+- The earlier unreleased fixes to the reverse-engineered Cursor adapter are superseded by this SDK migration.
 
 ## 0.5.4 – 2026-12-16
 

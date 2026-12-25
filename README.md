@@ -1,6 +1,6 @@
 # dsh-subscriptions-lite
 
-A plugin for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) that adds your Grok, Cursor and OpenCode subscriptions, plus free models from OpenRouter, CommandCode and Agnes, as model providers on one settings page.
+A plugin for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) that adds your Grok, Grok Build and OpenCode subscriptions, plus free models from OpenRouter, CommandCode and Agnes, as model providers on one settings page. Grok Build runs locally through the official `@cursor/sdk`; no separate Cursor or Grok Build CLI is required.
 
 [中文](README.zh.md)
 
@@ -9,13 +9,13 @@ A plugin for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)
 | Provider | Sign-in | Models |
 |---|---|---|
 | Grok | xAI device code | Official xAI catalogue with thinking levels; weekly quota shown on the card |
-| Cursor | Browser login | Models available to your Cursor plan; reasoning depth is part of the model id |
+| Grok Build (SDK) | Browser login via the official `@cursor/sdk` | Models and variant combinations from the SDK catalog; context, reasoning effort and fast mode are part of the model id |
 | OpenCode | Your OpenCode CLI login, or the anonymous free pool | OpenCode's free models; image input where the catalogue allows it |
 | OpenRouter | API key | Models with zero prompt and completion price; image input where OpenRouter lists it |
 | CommandCode | API key | Models whose id ends in `:free` |
 | Agnes | API key | Agnes models, text and image input |
 
-> **Risk notice:** The Cursor and OpenCode lanes use unofficial, reverse-engineered client interfaces. They may stop working at any time and may conflict with those services' terms. Use them at your own discretion, with your own accounts.
+> **Risk notice:** The OpenCode lane uses unofficial, reverse-engineered client interfaces. It may stop working at any time and may conflict with that service's terms. The Grok Build lane uses the official `@cursor/sdk`; that SDK is **not** MIT-licensed and is governed by its own license and Cursor's terms. See [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES).
 
 ## Install
 
@@ -39,7 +39,7 @@ dsh plugin --profile web add dsh-subscriptions-lite
 Or from GitHub, pinned to a release tag so a later push cannot change what you run:
 
 ```sh
-dsh plugin --profile web add github:CyrusAurora/dsh-subscriptions-lite#v0.5.4
+dsh plugin --profile web add github:CyrusAurora/dsh-subscriptions-lite#v0.6.0
 ```
 
 Or from a local checkout. A local install links to the checkout, so its dependencies must be installed there:
@@ -65,7 +65,7 @@ Open the address it prints, `http://127.0.0.1:3080/?token=...`, including the to
 Open **More** (bottom left) → **Settings** → **Subscriptions**. Each provider has its own card with a sign-in or API key field, an enable switch and a model list. **Refresh catalog** reports how many models it found, or asks you to sign in or save a key first.
 
 - **Grok:** click **Get sign-in code**, open the xAI page and enter the code. The provider route is `xai-sub`, so an existing `xai` provider in your profile keeps working.
-- **Cursor:** click **Browser sign-in**. Cursor's own Read, Write, Grep and Shell calls are translated to the matching DeepSeek Harness tools, so they still run through the harness's sandbox, approval and tool cards.
+- **Grok Build (SDK):** click **Browser sign-in** and authorize on the Grok Build page. The official SDK mints a user API key and the plugin stores it in DeepSeek Harness's credential store. No Cursor or Grok Build CLI is needed. A previous Cursor OAuth login is not reused; sign in again after upgrading. DSH tools are offered through the SDK's custom-tool bridge, so they still run through DSH's sandbox, approval and tool cards.
 - **OpenCode:** if the OpenCode CLI is signed in on this machine, the plugin uses and refreshes that login. Otherwise it uses the anonymous free pool, which is smaller and rate-limited per IP address.
 - **OpenRouter, CommandCode, Agnes:** paste an API key on the card. OpenRouter's free catalogue is visible before you add a key; chatting needs one.
 
@@ -75,13 +75,13 @@ Changes to checkboxes and switches save automatically after a short pause.
 
 Choose a workspace, then pick a model from the model picker as usual. Each provider shows only the models checked on its card; unchecked models stay on the settings page so you can turn them back on. Refreshing a catalogue keeps your selections. After changing the model list, start a new session to be sure the picker has the update.
 
-Grok and Cursor models appear in the picker before you sign in. Sign in on their cards before using them, or uncheck them there to hide them.
+Grok models appear in the picker before you sign in. Grok Build models appear after the official SDK sign-in; use **Refresh catalog** there and start a new session to refresh the picker.
 
-Tool calls always run through DeepSeek Harness. Cursor's native Read, Write, Grep, Shell and Web Fetch calls are translated to the matching DSH tools instead of being refused, so the model can keep using the tools it was trained on.
+Tool calls always run through DeepSeek Harness. For Grok Build, the plugin exposes the active DSH tools to the local SDK run as in-process custom tools. When the model calls one, DSH receives a normal tool call, executes it under the usual sandbox and approval rules, and returns the result to the same SDK run.
 
 ## Where your credentials live
 
-- API keys are stored in DeepSeek Harness credentials, not in the settings file.
+- API keys are stored in DeepSeek Harness credentials, not in the settings file. That includes the user API key minted by the official Grok Build SDK sign-in.
 - Subscription tokens and the plugin's logs are stored under `$DSH_HOME/subscriptions-lite/` (default `~/.dsh`); the directory is created with mode `0700` and the files with `0600`. Do not share or commit that directory.
 - Nothing is sent anywhere except the provider you are calling.
 
@@ -91,6 +91,9 @@ Tool calls always run through DeepSeek Harness. Cursor's native Read, Write, Gre
 - Some OpenRouter free models are limited to approved clients and return 403 or 429.
 - CommandCode and OpenCode requests carry the client version those services expect; a change on their side can reject requests until the plugin is updated.
 - OpenCode token refresh uses the CLI's device-grant endpoint. If refresh fails, the stored token is used, then the anonymous pool.
+- Grok Build uses the official SDK's **local** mode, not its cloud or CLI mode. The `@cursor/sdk` package and its platform runtime are installed as npm dependencies under their own license (not MIT); they are not vendored into this MIT project.
+- The official SDK does not expose remaining weekly plan quota. The Grok Build card shows the account email and key expiry; check [the Grok Build dashboard](https://grok.com/dashboard) for remaining usage.
+- A fresh local SDK agent is built from the DSH transcript for each new user turn. Compaction, history edits and branches are therefore reflected automatically. Model ids saved by the previous reverse-engineered Cursor adapter may not exist in the new catalog; start a new session or pick a current Grok Build model after upgrading.
 
 ## Troubleshooting
 
@@ -105,8 +108,9 @@ Tool calls always run through DeepSeek Harness. Cursor's native Read, Write, Gre
 - **The page says it cannot create a default workspace:** that is Harness itself; pick a folder with **Choose workspace**.
 - **No Subscriptions page after installing:** refresh the page. If it is still missing, the plugin failed to load; the error is appended to `/tmp/dsh-plugin-load-err.log`.
 - **OpenCode answers 429 (`FreeUsageLimitError`):** the anonymous pool is limited per IP address. Sign in with the OpenCode CLI (`opencode auth login`) or wait and try again.
-- **A long Cursor session keeps compacting, or the model says `Tool result not provided`:** update the plugin and restart DeepSeek Harness. Cursor's compaction, Timeline report, title and review calls no longer share the main conversation's Cursor run. If a session already contains a corrupted summary, start a new session for it.
-- **A Cursor model says it is about to write or call a tool, then the turn ends without doing it:** update the plugin. A heartbeat-only stall is now recovered by resuming the Cursor run from its checkpoint; native Cursor tools are translated to DSH tools instead of being declined.
+- **After upgrading, Grok Build shows as signed out:** the previous Cursor OAuth login cannot be used by the official SDK. Click **Browser sign-in** again; the new SDK key replaces the old stored credential. No separate CLI sign-in is needed.
+- **Grok Build has no models after signing in:** click **Refresh catalog**, then start a new session so the model picker reloads. If the catalog still fails, sign out and sign in again.
+- **A Grok Build run says `not signed in` or the model provider is unavailable:** confirm the Grok Build card is enabled and signed in, and that the SDK dependency installed with the plugin. Do not install a Cursor CLI to fix it.
 - **A newly checked model is not in the picker:** start a new session.
 
 ## Development
@@ -116,10 +120,10 @@ npm ci
 npm test
 ```
 
-Tests run without DeepSeek Harness installed; host modules are stubbed. See [CONTRIBUTING.md](CONTRIBUTING.md).
+Tests run without DeepSeek Harness installed; host modules and the official SDK's network side are stubbed or faked. The real `@cursor/sdk` is installed by `npm ci`, so the module-load tests also verify that dependency is present. See [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/cursor-sdk.md](docs/cursor-sdk.md).
 
 ## License
 
-MIT. Copyright 2026 CyrusAurora. Third-party code and its licenses are listed in [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES).
+MIT. Copyright 2026 CyrusAurora. Third-party code and its licenses are listed in [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES). The official `@cursor/sdk` dependency has its own non-MIT license; this project does not relicense or vendor its code.
 
 The OpenCode protocol details this plugin relies on (endpoints, headers, the session id format, which tool declarations the free tier accepts) were first documented by [Ebony-Vinyl/dsh-our-free-model](https://github.com/Ebony-Vinyl/dsh-our-free-model). No code from that project is used here; the OpenCode modules are written from [docs/opencode-protocol.md](docs/opencode-protocol.md).

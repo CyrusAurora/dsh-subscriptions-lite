@@ -5,7 +5,7 @@
 import { appendFileSync } from 'node:fs'
 import { apply as applyGrok } from './lib/grok.js'
 import { apply as applyOpencode } from './lib/opencode/index.js'
-import { apply as applyCursor } from './lib/cursor/index.js'
+import { apply as applyCursor } from './lib/cursor-sdk/index.js'
 import { apply as applyControl } from './lib/control.js'
 import { apply as applyFreeApi } from './lib/free-api.js'
 

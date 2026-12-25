@@ -15,7 +15,13 @@ function chain() { return new Proxy(function stub() {}, handler) }
 
 export const PiAiAdapter = class PiAiAdapter { constructor() {} }
 export const LlmAdapter = class LlmAdapter { constructor() {} }
-export const LlmError = class LlmError extends Error {}
+export const LlmError = class LlmError extends Error {
+  constructor(message, code, options) {
+    super(message, options)
+    this.name = 'LlmError'
+    this.code = code
+  }
+}
 export const ToolCallId = (value) => value
 export const credentialRef = (name) => name
 export const resolveRetryPolicy = () => ({})

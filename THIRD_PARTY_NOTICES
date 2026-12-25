@@ -4,6 +4,10 @@ dsh-subscriptions-lite is licensed under the MIT License (see LICENSE).
 It includes or adapts code from the projects below. Each is reproduced with
 its copyright notice and license text, as those licenses require.
 
+The project also uses the official @cursor/sdk as an external npm dependency.
+That package is not part of this repository and is not MIT-licensed; its own
+terms are recorded in item 4 below.
+
 ==============================================================================
 1. dsh-cursor-subscription 0.6.12
    https://github.com/orrinzeng/dsh-cursor-subscription (tag v0.6.12)
@@ -100,3 +104,19 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+==============================================================================
+4. @cursor/sdk 1.7.0
+   https://www.npmjs.com/package/@cursor/sdk
+   https://cursor.com/docs/api/sdk/typescript
+   License: Cursor SDK License (not MIT)
+
+   Used as an external npm dependency by lib/cursor-sdk (login, local agents,
+   model discovery and custom-tool host). No SDK source is vendored in this
+   repository or distributed under its MIT license. npm installs the package
+   and its per-platform runtime with this plugin.
+
+   Cursor SDK License
+
+   © Anysphere Inc. All rights reserved. Use is subject to Cursor's Terms of
+   Service (https://cursor.com/terms-of-service).

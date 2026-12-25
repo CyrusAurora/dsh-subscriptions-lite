@@ -1,6 +1,6 @@
 # dsh-subscriptions-lite
 
-[DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 插件：把你的 Grok、Cursor、OpenCode 订阅，以及 OpenRouter、CommandCode、Agnes 的免费模型，作为模型提供方接进来，在同一个设置页管理。
+[DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 插件：把你的 Grok、Grok Build、OpenCode 订阅，以及 OpenRouter、CommandCode、Agnes 的免费模型，作为模型提供方接进来，在同一个设置页管理。Grok Build 通过官方 `@cursor/sdk` 在本机运行，不需要单独安装 Cursor 或 Grok Build 命令行。
 
 [English](README.md)
 
@@ -9,13 +9,13 @@
 | 提供方 | 登录方式 | 模型 |
 |---|---|---|
 | Grok | xAI 设备码 | xAI 官方模型目录和思考档位，卡片上显示周额度 |
-| Cursor | 浏览器登录 | 你的 Cursor 套餐可用的模型，思考强度包含在模型 id 里 |
+| Grok Build (SDK) | 通过官方 `@cursor/sdk` 进行浏览器登录 | SDK 模型目录中的模型和变体组合；上下文、思考强度和快速模式都包含在模型 id 里 |
 | OpenCode | 本机 OpenCode CLI 的登录，或匿名免费池 | OpenCode 的免费模型，目录标明支持图片的模型可以传图 |
 | OpenRouter | API Key | 输入和输出价格都为 0 的模型，OpenRouter 标明支持图片的可以传图 |
 | CommandCode | API Key | id 以 `:free` 结尾的模型 |
 | Agnes | API Key | Agnes 的模型，支持文本和图片输入 |
 
-> **风险提示：** Cursor 和 OpenCode 两条通道使用的是非官方、逆向得到的客户端接口，随时可能失效，也可能与这些服务的条款冲突。是否使用请自行判断，并使用你自己的账号。
+> **风险提示：** OpenCode 通道使用的是非官方、逆向得到的客户端接口，随时可能失效，也可能与该服务的条款冲突。Grok Build 通道使用官方 `@cursor/sdk`；该 SDK **不是** MIT 许可，使用须遵守其许可证和 Cursor 的条款，详见 [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES)。
 
 ## 安装
 
@@ -39,7 +39,7 @@ dsh plugin --profile web add dsh-subscriptions-lite
 也可以从 GitHub 安装，固定到发布 tag，之后的提交不会改变你运行的代码：
 
 ```sh
-dsh plugin --profile web add github:CyrusAurora/dsh-subscriptions-lite#v0.5.4
+dsh plugin --profile web add github:CyrusAurora/dsh-subscriptions-lite#v0.6.0
 ```
 
 也可以从本地目录安装。本地安装是链接到这个目录，所以依赖要装在这个目录里：
@@ -65,7 +65,7 @@ dsh web
 点左下角 **更多** → **设置** → **订阅接入**。每个提供方一张卡片，有登录或 API Key、启用开关和模型列表。点 **刷新目录** 后会显示找到了多少个模型，没登录或没填 Key 时会提示先登录或先保存 Key。
 
 - **Grok：** 点 **获取登录码**，打开 xAI 页面输入这个码。路由名是 `xai-sub`，profile 里已有的 `xai` 提供方不受影响。
-- **Cursor：** 点 **浏览器登录**。Cursor 自带的 Read、Write、Grep、Shell 调用会翻译成对应的 DeepSeek Harness 工具，仍然经过 Harness 的沙箱、审批和工具卡片。
+- **Grok Build (SDK)：** 点 **浏览器登录**，在 Grok Build 页面授权。官方 SDK 会签发一个用户 API Key，插件把它存进 DeepSeek Harness 的凭据库。不需要安装 Cursor 或 Grok Build CLI。之前的 Cursor OAuth 登录不会被复用，升级后需要重新登录。DSH 工具通过 SDK 的 custom-tool 桥提供，仍然经过 DSH 的沙箱、审批和工具卡片。
 - **OpenCode：** 本机 OpenCode CLI 已登录时，插件读取并自动续期这份登录；否则使用匿名免费池，额度更小，并按 IP 地址限流。
 - **OpenRouter、CommandCode、Agnes：** 在卡片上填 API Key。OpenRouter 的免费模型目录不填 Key 也能看到，对话需要 Key。
 
@@ -75,13 +75,13 @@ dsh web
 
 先选一个工作区，再像平常一样在模型选择器里选模型。每个提供方只显示卡片上勾选的模型；取消勾选的模型仍留在设置页，随时可以再打开。刷新模型目录不会清掉你的勾选。改完模型列表后，开一个新会话最稳妥。
 
-Grok 和 Cursor 的模型在登录前就会出现在选择器里。用之前先在卡片上登录，或者在卡片上取消勾选把它们藏起来。
+Grok 的模型在登录前就会出现在选择器里。Grok Build 的模型在官方 SDK 登录后才会出现；点该卡片的 **刷新目录**，再新开会话刷新选择器。
 
-工具调用始终由 DeepSeek Harness 执行。Cursor 自带的 Read、Write、Grep、Shell、Web Fetch 调用会翻译成对应的 DSH 工具，而不是被拒绝，模型可以继续用自己训练时熟悉的工具。
+工具调用始终由 DeepSeek Harness 执行。Grok Build 路径会把当前可用的 DSH 工具作为进程内 custom tool 交给本地 SDK 运行；模型调用工具时，DSH 收到正常的工具调用，在原有沙箱和审批规则下执行，再把结果交回同一个 SDK run。
 
 ## 凭据保存在哪里
 
-- API Key 存在 DeepSeek Harness 的凭据里，不写入设置文件。
+- API Key 存在 DeepSeek Harness 的凭据里，不写入设置文件；Grok Build 官方 SDK 登录签发的用户 API Key 也存在这里。
 - 订阅令牌和插件日志存在 `$DSH_HOME/subscriptions-lite/`（默认 `~/.dsh`），目录权限 `0700`，文件权限 `0600`。不要分享或提交这个目录。
 - 除了你正在调用的提供方，插件不向任何地方发送数据。
 
@@ -91,6 +91,9 @@ Grok 和 Cursor 的模型在登录前就会出现在选择器里。用之前先�
 - OpenRouter 的部分免费模型只对获准的客户端开放，会返回 403 或 429。
 - CommandCode 和 OpenCode 的请求带有这些服务要求的客户端版本，对方一改，请求可能被拒，直到插件更新。
 - OpenCode 令牌续期使用 CLI 的设备授权接口。续期失败时先用已保存的令牌，再退回匿名免费池。
+- Grok Build 使用官方 SDK 的**本地**模式，不使用它的云端或 CLI 模式。`@cursor/sdk` 包和平台运行时作为 npm 依赖安装，遵循它们自己的许可证（不是 MIT），没有 vendor 进这个 MIT 项目。
+- 官方 SDK 不提供剩余周套餐额度；Grok Build 卡片显示账号邮箱和 Key 有效期，剩余用量请看 [Grok Build 控制台](https://grok.com/dashboard)。
+- 每次新的用户回合都会根据 DSH 会话记录建立新的本地 SDK agent；压缩、历史编辑和分支会自动反映。旧版逆向 Cursor 适配器保存的模型 id 在新目录中可能不存在；升级后请新开会话，或改选当前可用的 Grok Build 模型。
 
 ## 常见问题
 
@@ -105,8 +108,9 @@ Grok 和 Cursor 的模型在登录前就会出现在选择器里。用之前先�
 - **页面提示无法创建默认工作区：** 这是 Harness 本身的提示，用 **选择工作区** 选一个文件夹即可。
 - **装好后看不到订阅接入页面：** 先刷新网页。还没有，说明插件加载失败，错误会追加写入 `/tmp/dsh-plugin-load-err.log`。
 - **OpenCode 返回 429（`FreeUsageLimitError`）：** 匿名免费池按 IP 限流。用 OpenCode CLI 登录（`opencode auth login`），或者过一会儿再试。
-- **Cursor 长会话反复压缩，或模型说 `Tool result not provided`：** 更新插件并重启 DeepSeek Harness。Cursor 的压缩、Timeline 摘要、标题和审查调用不再共用主对话的 Cursor run。已经写坏摘要的旧会话，请新开会话继续。
-- **Cursor 模型说“现在去写/去调用工具”后轮次直接结束、没有实际动手：** 更新插件。现在只有心跳的卡顿会从 checkpoint 恢复 Cursor run；Cursor 原生工具也会翻译成 DSH 工具，而不是被拒绝。
+- **升级后 Grok Build 显示未登录：** 旧的 Cursor OAuth 登录不能给官方 SDK 使用。重新点 **浏览器登录** 即可，新 SDK Key 会替换旧凭据。不需要单独登录任何 CLI。
+- **Grok Build 登录后没有模型：** 先点 **刷新目录**，再新开会话刷新模型选择器。如果目录仍失败，请退出后重新登录。
+- **Grok Build 运行提示 `not signed in` 或提供方不可用：** 确认 Grok Build 卡片已启用并登录，同时确认 SDK 依赖已随插件安装；不要用安装 Cursor CLI 来排查。
 - **新勾选的模型不在选择器里：** 开一个新会话。
 
 ## 开发
@@ -116,10 +120,10 @@ npm ci
 npm test
 ```
 
-测试不需要安装 DeepSeek Harness，宿主模块用桩代替。见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+测试不需要安装 DeepSeek Harness；宿主模块和官方 SDK 的网络侧用桩或 fake 代替。`npm ci` 会安装真正的 `@cursor/sdk`，因此模块加载测试也会检查该依赖存在。见 [CONTRIBUTING.md](CONTRIBUTING.md) 和 [docs/cursor-sdk.md](docs/cursor-sdk.md)。
 
 ## 许可证
 
-MIT，Copyright 2026 CyrusAurora。第三方代码及其许可证见 [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES)。
+MIT，Copyright 2026 CyrusAurora。第三方代码及其许可证见 [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES)。官方 `@cursor/sdk` 依赖有其独立的非 MIT 许可证；本项目不重新许可也不 vendor 它的代码。
 
 插件依赖的 OpenCode 协议细节（端点、请求头、session id 格式、免费档接受哪些工具声明）最早由 [Ebony-Vinyl/dsh-our-free-model](https://github.com/Ebony-Vinyl/dsh-our-free-model) 记录。本插件没有使用它的代码，OpenCode 相关模块按 [docs/opencode-protocol.md](docs/opencode-protocol.md) 编写。
