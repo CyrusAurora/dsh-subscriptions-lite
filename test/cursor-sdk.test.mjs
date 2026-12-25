@@ -142,6 +142,22 @@ test('SDK local AvailableModels maps to the same selectable model shape', () => 
   assert.ok(flat.some((entry) => entry.selection.maxMode === true && entry.selection.id === 'grok-4.7'))
 })
 
+test('a locked SuperGrok selection becomes the only model the account can pick', () => {
+  const raw = { models: [
+    { name: 'grok-4.7', clientDisplayName: 'Grok 4.7', variants: [
+      { parameterValues: [{ id: 'context', value: '256k' }, { id: 'reasoning_effort', value: 'high' }, { id: 'fast', value: 'true' }] },
+      { parameterValues: [{ id: 'context', value: '256k' }, { id: 'reasoning_effort', value: 'medium' }, { id: 'fast', value: 'false' }] },
+    ] },
+    { name: 'claude-opus-5-6', clientDisplayName: 'Claude Opus 5.6', variants: [{ parameterValues: [] }] },
+  ], displayConfiguration: { lockedSelection: {
+    modelId: 'grok-4.7', displayName: 'Grok 4.7',
+    parameters: [{ id: 'context', value: '256k' }, { id: 'reasoning_effort', value: 'medium' }, { id: 'fast', value: 'false' }],
+  } } }
+  const flat = flattenSdkModels(sdkModelsFromAvailableModels(raw))
+  assert.equal(flat.length, 1)
+  assert.equal(flat[0].id, 'grok-4.7[context=256k,reasoning_effort=medium,fast=false]')
+})
+
 test('model discovery exchanges the SDK key and reads the local AvailableModels catalog', async () => {
   const calls = []
   const fetchImpl = async (url, init) => {
