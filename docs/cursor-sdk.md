@@ -80,12 +80,18 @@ start a new session after upgrading.
   longer registered by the plugin. Its `xai.json` token file is not read. Both
   old account types should use this SDK card so there is one pool of local
   tool-enabled models and one account list.
-- The SDK itself has no plan-quota method. The settings card reads each account's
-  total, Auto-pool and API-pool usage plus reset date through Cursor CLI's
-  read-only `DashboardService/GetCurrentPeriodUsage` endpoint, using that
-  account's SDK user API key. This is not a documented public SDK API and may
-  change. Failed reads are per account and never block model calls. Quota is
-  cached for about a minute; Refresh catalog forces a refresh.
+- The SDK itself has no plan-quota method. For Cursor-login accounts the
+  settings card exchanges the SDK user API key for an access token and reads
+  Cursor CLI's `DashboardService/GetCurrentPeriodUsage` endpoint. A weekly
+  cycle means The X Subscription's single shared weekly pool (show it as one
+  pool). A monthly cycle belongs to a legacy Cursor plan (show its two pools:
+  Grok / Composer and Other models). Former Grok / SuperGrok accounts use a
+  different weekly pool that this Cursor-plan API does not expose; the card
+  links to https://grok.com/dashboard/usage and does not present the legacy
+  placeholder zeros as their quota. This quota endpoint is not a documented
+  public SDK API and may change. Failed reads are per account and never block
+  model calls. Quota is cached for about a minute; Refresh catalog forces a
+  refresh.
 - Accounts are selected explicitly. There is no automatic failover or quota
   rotation between accounts; an in-flight run stays on its starting account.
 - The SDK receives a single serialized DSH transcript per user turn; DSH's
