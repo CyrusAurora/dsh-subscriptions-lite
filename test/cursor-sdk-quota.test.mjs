@@ -138,6 +138,32 @@ test('a transient network failure is retried once; a permanent failure is not', 
   assert.equal(value.accounts[0].available, true)
 })
 
+test('a SuperGrok login matched by email supplies the Grok account quota without Cursor placeholder calls', async () => {
+  const calls = []
+  const store = { read: async () => ({ accounts: [
+    { id: 'g', email: 'G@Example.com', apiKey: 'key-g' },
+    { id: 'c', email: 'c@example.com', apiKey: 'key-c' },
+  ] }) }
+  const superGrok = { read: async () => ({ available: true, email: 'g@example.com', weeklyPercent: 78, periodStart: 1000, periodEnd: 2000 }) }
+  const fetchImpl = async (url, init) => {
+    calls.push({ url, authorization: init.headers.authorization })
+    if (url === EXCHANGE_URL) {
+      const token = tokenFor('auth0|c')
+      return { accessToken: token }
+    }
+    return { enabled: true, billingCycleStart: '1797296696196', billingCycleEnd: '1800153211000', planUsage: { totalPercentUsed: 58, autoPercentUsed: 21, apiPercentUsed: 100 } }
+  }
+  const reader = new CursorSdkQuotaReader({ store, fetchImpl, superGrok, ttlMs: 0 })
+  const result = await reader.read()
+  const grok = result.accounts.find((entry) => entry.id === 'g')
+  assert.equal(grok.kind, 'supergrok')
+  assert.equal(grok.available, true)
+  assert.equal(grok.totalPercentUsed, 78)
+  assert.equal(grok.billingCycleEnd, 2000)
+  assert.equal(result.accounts.find((entry) => entry.id === 'c').kind, 'cursor-legacy')
+  assert.equal(calls.some((call) => call.authorization.includes('key-g')), false)
+})
+
 test('quota reader returns no rows without credentials and does not call the network', async () => {
   let called = 0
   const reader = new CursorSdkQuotaReader({

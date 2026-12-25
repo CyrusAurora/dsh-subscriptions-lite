@@ -2,7 +2,7 @@
   "name": "dsh-subscriptions-lite",
   "version": "0.6.0",
   "type": "module",
-  "description": "A multi-account Grok Build subscription (former Cursor and Grok accounts) and OpenCode, plus OpenRouter, CommandCode and Agnes free APIs as providers in a plugin for DeepSeek Harness.",
+  "description": "A plugin for DeepSeek Harness with multi-account Grok Build (former Cursor and Grok accounts) and OpenCode, plus multi-key OpenRouter and Agnes free APIs as providers.",
   "author": "CyrusAurora",
   "license": "MIT",
   "homepage": "https://github.com/CyrusAurora/dsh-subscriptions-lite#readme",

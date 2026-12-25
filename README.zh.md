@@ -1,6 +1,6 @@
 # dsh-subscriptions-lite
 
-[DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 插件：把你的 Grok Build、OpenCode 订阅，以及 OpenRouter、CommandCode、Agnes 的免费模型，作为模型提供方接进来，在同一个设置页管理。原来的 Cursor 账号和 Grok 账号都可以通过官方 `@cursor/sdk` 在本机运行 Grok Build，不需要单独安装 Cursor 或 Grok Build 命令行。
+[DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 插件：把你的 Grok Build、OpenCode 订阅，以及 OpenRouter、Agnes 的免费模型，作为模型提供方接进来，在同一个设置页管理。原来的 Cursor 账号和 Grok 账号都可以通过官方 `@cursor/sdk` 在本机运行 Grok Build，不需要单独安装 Cursor 或 Grok Build 命令行。
 
 [English](README.md)
 
@@ -11,10 +11,8 @@
 | Grok Build | 通过官方 `@cursor/sdk` 进行浏览器登录 | SDK 模型目录中的模型和变体组合；上下文、思考强度和快速模式都包含在模型 id 里 |
 | OpenCode | 本机 OpenCode CLI 的登录，或匿名免费池 | OpenCode 的免费模型，目录标明支持图片的模型可以传图 |
 | OpenRouter | API Key | 输入和输出价格都为 0 的模型，OpenRouter 标明支持图片的可以传图 |
-| CommandCode | API Key | id 以 `:free` 结尾的模型 |
 | Agnes | API Key | Agnes 的模型，支持文本和图片输入 |
 
-**CommandCode 的 `:free` 模型并不是无订阅可用。** 官方模型页写明这些模型“Available on Go and above”，至少需要 Go（1 美元/月）套餐，只是请求不扣额度。Go 套餐只允许在 Command Code 自己的 CLI、桌面应用和 VS Code 扩展里使用；像 DeepSeek Harness 这样的第三方客户端要使用 API，需要 GOAT（10 美元/月）或更高套餐，或者按量付费的 MOAT。
 
 ## 安装
 
@@ -65,9 +63,9 @@ dsh web
 
 点左下角 **更多** → **设置** → **订阅接入**。每个提供方一张卡片，有登录或 API Key、启用开关和模型列表。点 **刷新目录** 后会显示找到了多少个模型，没登录或没填 Key 时会提示先登录或先保存 Key。
 
-- **Grok Build：** 点 **浏览器登录**，在 Grok Build 页面授权。原来的 Cursor 账号或 Grok 账号都可以。官方 SDK 会签发一个用户 API Key，插件把它存进 DeepSeek Harness 的凭据库；每登录一次，卡片里就多一个账号。第二个账号点 **添加账号**，要用哪个账号就点它旁边的 **使用**。Cursor 账号下面会显示套餐额度：旧版 Cursor 套餐显示 Grok / Composer 与“其他模型”两个池，共享周额度的套餐显示一个周池；原 Grok / SuperGrok 账号的共享周额度不通过 SDK 的 Cursor 套餐接口提供，会显示前往 Grok 用量页的链接。点 **刷新目录** 会同时刷新额度。不需要安装 Cursor 或 Grok Build CLI。之前的 Cursor OAuth 登录和 xAI 设备码登录不会被复用，升级后需要重新登录。DSH 工具通过 SDK 的 custom-tool 桥提供，仍然经过 DSH 的沙箱、审批和工具卡片。
-- **OpenCode：** 本机 OpenCode CLI 已登录时，插件读取并自动续期这份登录；否则使用匿名免费池，额度更小，并按 IP 地址限流。
-- **OpenRouter、CommandCode、Agnes：** 在卡片上填 API Key。OpenRouter 的免费模型目录不填 Key 也能看到，对话需要 Key。
+- **Grok Build：** 点 **浏览器登录**，在 Grok Build 页面授权。原来的 Cursor 账号或 Grok 账号都可以。官方 SDK 会签发一个用户 API Key，插件把它存进 DeepSeek Harness 的凭据库；每登录一次，卡片里就多一个账号。第二个账号点 **添加账号**，要用哪个账号就点它旁边的 **使用**。每个账号下面会显示各自的额度：旧版 Cursor 套餐显示 Grok / Composer 与“其他模型”两个池，共享周额度的套餐显示一个周池，原 Grok / SuperGrok 账号使用已保存的 xAI 登录读取周额度。点 **刷新目录** 会同时刷新额度。不需要安装 Cursor 或 Grok Build CLI。旧的 Cursor OAuth 登录不能用于 SDK，SDK 仍需要重新登录；原 Grok 账号的 xAI 登录只用于读取周额度。DSH 工具通过 SDK 的 custom-tool 桥提供，仍然经过 DSH 的沙箱、审批和工具卡片。
+- **OpenCode：** 读取本机 OpenCode CLI 保存的登录（不启动 CLI 进程），列出不同账号，可用 **使用** 切换；没有登录时使用额度更小、按 IP 限流的匿名免费池。
+- **OpenRouter、Agnes：** 在卡片上填入 API Key 添加账号；每个提供方可以保存多个 Key，用 **添加 Key**、**使用**、**移除** 管理。OpenRouter 的免费模型目录不填 Key 也能看到，对话需要 Key。
 
 勾选和开关的改动会在短暂停顿后自动保存。
 
@@ -89,13 +87,13 @@ Grok Build 的模型在官方 SDK 登录后才会出现。有多个账号时，�
 
 - 停用一个提供方不影响其他提供方。
 - OpenRouter 的部分免费模型只对获准的客户端开放，会返回 403 或 429。
-- CommandCode 和 OpenCode 的请求带有这些服务要求的客户端版本，对方一改，请求可能被拒，直到插件更新。
+- OpenCode 的请求带有该服务要求的客户端版本，对方一改，请求可能被拒，直到插件更新。
 - OpenCode 令牌续期使用 CLI 的设备授权接口。续期失败时先用已保存的令牌，再退回匿名免费池。
 - Grok Build 使用官方 SDK 的**本地**模式，不使用它的云端或 CLI 模式。`@cursor/sdk` 包和平台运行时作为 npm 依赖安装，遵循它们自己的许可证（不是 MIT），没有 vendor 进这个 MIT 项目。
-- 官方 SDK 本身没有套餐额度方法。Cursor 登录的账号通过 Cursor CLI 同款的只读 `DashboardService/GetCurrentPeriodUsage` 仪表盘接口读取：先用该账号的 SDK 用户 Key 换取访问令牌，再由周期长度区分共享周池和旧版月套餐的两个池；旧版月套餐显示 Grok / Composer 与“其他模型”两个额度池。原 Grok / SuperGrok 账号的共享周额度不走 Cursor 套餐接口，卡片直接链接到 https://grok.com/dashboard/usage ，不会把 Cursor 的旧套餐占位 0% 当成它的额度。该额度接口不是公开文档化的 SDK API，可能随上游变化；某个账号读取失败会单独显示，不影响其他账号或模型调用。额度有约 1 分钟缓存，点 **刷新目录** 会强制刷新。
+- 官方 SDK 本身没有套餐额度方法。Cursor 账号通过 Cursor CLI 同款的只读 `DashboardService/GetCurrentPeriodUsage` 接口读取：用账号 Key 换取访问令牌，再由周期长度区分共享周池和旧版月套餐的两个池。原 Grok / SuperGrok 账号按 xAI 登录邮箱匹配，继续用之前的 CLI 代理账单接口读取周额度，xAI token 和邮箱查询自动刷新。这些不是公开文档化的 SDK API，可能随上游变化；某个账号读取失败会单独显示，不影响其他账号或模型调用。额度有约 1 分钟缓存，点 **刷新目录** 会强制刷新。
 - 切换账号是显式操作，只影响下一个 SDK run；已经开始的回合继续使用开始时选定的账号。没有自动换号。
 - 每次新的用户回合都会根据 DSH 会话记录建立新的本地 SDK agent；压缩、历史编辑和分支会自动反映。旧版逆向 Cursor 适配器或已退役的 `xai-sub` 提供方保存的模型 id 在新目录中可能不存在；升级后请新开会话，或改选当前可用的 Grok Build 模型。
-- 旧的 xAI OAuth 文件（`$DSH_HOME/subscriptions-lite/xai.json`）不再被读取。用 SDK 登录好之后可以删掉它。
+- 旧的 xAI OAuth 文件（`$DSH_HOME/subscriptions-lite/xai.json`）只用于读取原 Grok / SuperGrok 账号的周额度，不再注册模型提供方；保留它才能持续显示这份额度。
 
 ## 常见问题
 

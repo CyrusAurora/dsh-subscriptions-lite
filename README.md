@@ -1,6 +1,6 @@
 # dsh-subscriptions-lite
 
-A plugin for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) that adds your Grok Build and OpenCode subscriptions, plus free models from OpenRouter, CommandCode and Agnes, as model providers on one settings page. Grok Build (former Cursor and former Grok accounts alike) runs locally through the official `@cursor/sdk`; no separate Cursor or Grok Build CLI is required.
+A plugin for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) that adds your Grok Build and OpenCode subscriptions, plus free models from OpenRouter and Agnes, as model providers on one settings page. Grok Build (former Cursor and former Grok accounts alike) runs locally through the official `@cursor/sdk`; no separate Cursor or Grok Build CLI is required.
 
 [中文](README.zh.md)
 
@@ -11,10 +11,8 @@ A plugin for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)
 | Grok Build | Browser login via the official `@cursor/sdk` | Models and variant combinations from the SDK catalog; context, reasoning effort and fast mode are part of the model id |
 | OpenCode | Your OpenCode CLI login, or the anonymous free pool | OpenCode's free models; image input where the catalogue allows it |
 | OpenRouter | API key | Models with zero prompt and completion price; image input where OpenRouter lists it |
-| CommandCode | API key | Models whose id ends in `:free` |
 | Agnes | API key | Agnes models, text and image input |
 
-**CommandCode's `:free` models are not available without a subscription.** The official model pages say they are “Available on Go and above”, so you need at least Go ($1/month); those requests simply do not draw down credits. Go is restricted to Command Code's own CLI, desktop app and VS Code extension. Using its API from a third-party harness such as DeepSeek Harness needs GOAT ($10/month) or higher, or the pay-as-you-go MOAT membership.
 
 ## Install
 
@@ -65,9 +63,9 @@ Open the address it prints, `http://127.0.0.1:3080/?token=...`, including the to
 
 Open **More** (bottom left) → **Settings** → **Subscriptions**. Each provider has its own card with a sign-in or API key field, an enable switch and a model list. **Refresh catalog** reports how many models it found, or asks you to sign in or save a key first.
 
-- **Grok Build:** click **Browser sign-in** and authorize on the Grok Build page. Either a former Cursor account or a former Grok account works. The official SDK mints a user API key and the plugin stores it in DeepSeek Harness's credential store; each sign-in adds an account to the card. Use **Add account** for the second account, and **Use** to switch the active one. Cursor-login accounts show their Cursor-plan quota below the account: legacy plans show the two monthly Grok / Composer and Other-models pools, while a shared-weekly plan shows one pool. Former Grok / SuperGrok accounts do not expose their shared weekly pool through the SDK's Cursor-plan API; their row links to the Grok usage page instead. **Refresh catalog** also refreshes quota. No Cursor or Grok Build CLI is needed. Previous Cursor OAuth and xAI device-code logins are not reused; sign in again after upgrading. DSH tools are offered through the SDK's custom-tool bridge, so they still run through DSH's sandbox, approval and tool cards.
-- **OpenCode:** if the OpenCode CLI is signed in on this machine, the plugin uses and refreshes that login. Otherwise it uses the anonymous free pool, which is smaller and rate-limited per IP address.
-- **OpenRouter, CommandCode, Agnes:** paste an API key on the card. OpenRouter's free catalogue is visible before you add a key; chatting needs one.
+- **Grok Build:** click **Browser sign-in** and authorize on the Grok Build page. Either a former Cursor account or a former Grok account works. The official SDK mints a user API key and the plugin stores it in DeepSeek Harness's credential store; each sign-in adds an account to the card. Use **Add account** for the second account, and **Use** to switch the active one. Accounts show their own quota: legacy Cursor plans show the two monthly Grok / Composer and Other-models pools, shared-weekly plans show one pool, and former Grok / SuperGrok accounts use the weekly quota from the saved xAI login. **Refresh catalog** also refreshes quota. No Cursor or Grok Build CLI is needed. A previous Cursor OAuth login cannot be used by the SDK, so sign in again after upgrading; the original Grok account's xAI login is used only for its weekly quota. DSH tools are offered through the SDK's custom-tool bridge, so they still run through DSH's sandbox, approval and tool cards.
+- **OpenCode:** reads the login state saved by the local OpenCode CLI (no CLI process is started), lists its distinct accounts, and lets you switch with **Use**. Without a login it uses the smaller anonymous free pool, rate-limited per IP address.
+- **OpenRouter, Agnes:** paste an API key on the card to add an account; each provider can hold several keys with **Add key**, **Use** and **Remove**. OpenRouter's free catalogue is visible before you add a key; chatting needs one.
 
 Changes to checkboxes and switches save automatically after a short pause.
 
@@ -89,13 +87,13 @@ Tool calls always run through DeepSeek Harness. For Grok Build, the plugin expos
 
 - Disabling one provider does not affect the others.
 - Some OpenRouter free models are limited to approved clients and return 403 or 429.
-- CommandCode and OpenCode requests carry the client version those services expect; a change on their side can reject requests until the plugin is updated.
+- OpenCode requests carry the client version that service expects; a change on its side can reject requests until the plugin is updated.
 - OpenCode token refresh uses the CLI's device-grant endpoint. If refresh fails, the stored token is used, then the anonymous pool.
 - Grok Build uses the official SDK's **local** mode, not its cloud or CLI mode. The `@cursor/sdk` package and its platform runtime are installed as npm dependencies under their own license (not MIT); they are not vendored into this MIT project.
-- The official SDK itself has no plan-quota method. Cursor-login accounts use Cursor CLI's read-only `DashboardService/GetCurrentPeriodUsage` dashboard endpoint: the account's SDK user key is exchanged for an access token, the cycle length separates a shared weekly pool from legacy monthly plans, and legacy plans show their two Grok / Composer and Other-models pools. Former Grok / SuperGrok accounts do not expose their shared weekly pool through this Cursor-plan API; their card links to https://grok.com/dashboard/usage instead of presenting Cursor's legacy placeholder zeros as quota. This quota endpoint is not a documented public SDK API and may change. A failed read is shown per account and does not affect other accounts or model calls. Quota is cached for about a minute; **Refresh catalog** forces a refresh.
+- The SDK has no plan-quota method. Cursor accounts use Cursor CLI's read-only `DashboardService/GetCurrentPeriodUsage` endpoint; the account key is exchanged for an access token and the cycle length distinguishes a shared weekly pool from legacy monthly two-pool plans. Original Grok / SuperGrok accounts are matched by the xAI login's email and use the previous CLI-proxy billing quota, with the xAI token and email lookup refreshed automatically. These are not documented public SDK APIs and may change. A failed read is shown per account and does not affect other accounts or model calls. Quota is cached for about a minute; **Refresh catalog** forces a refresh.
 - Account switching is explicit. It affects the next SDK run; an already running turn keeps the account it started with. There is no automatic account failover.
 - A fresh local SDK agent is built from the DSH transcript for each new user turn. Compaction, history edits and branches are therefore reflected automatically. Model ids saved by the previous reverse-engineered Cursor adapter or the retired `xai-sub` provider may not exist in the new catalog; start a new session or pick a current Grok Build model after upgrading.
-- The old xAI OAuth file (`$DSH_HOME/subscriptions-lite/xai.json`) is no longer read. It can be removed after signing in with the SDK.
+- The old xAI OAuth file (`$DSH_HOME/subscriptions-lite/xai.json`) is used only to read the original Grok / SuperGrok account's weekly quota; it no longer registers a model provider. Keep it to continue seeing that quota.
 
 ## Troubleshooting
 

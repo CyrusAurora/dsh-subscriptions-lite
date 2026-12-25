@@ -10,8 +10,8 @@ const { loadSettings, saveSettings, providerSettings } = await import('../lib/se
 
 test('defaults enable every provider and hide nothing', () => {
   const settings = loadSettings()
-  assert.deepEqual(settings.providers, { cursor: true, opencode: true, 'agnes-free': true, 'openrouter-free': true, 'commandcode-free': true })
-  assert.deepEqual(settings.hidden, { cursor: [], opencode: [], 'agnes-free': [], 'openrouter-free': [], 'commandcode-free': [] })
+  assert.deepEqual(settings.providers, { cursor: true, opencode: true, 'agnes-free': true, 'openrouter-free': true })
+  assert.deepEqual(settings.hidden, { cursor: [], opencode: [], 'agnes-free': [], 'openrouter-free': [] })
 })
 
 test('saving and hiding a model round-trips through the profile file', () => {

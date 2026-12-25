@@ -8,7 +8,7 @@ import { register } from 'node:module'
 
 register('./stub-loader.mjs', import.meta.url)
 
-const { PROVIDERS } = await import('../lib/free-api.js')
+const { PROVIDERS, parseKeyStore, serializeKeyStore, keyMask } = await import('../lib/free-api.js')
 const { TOOL_REJECT_REASON } = await import('../lib/cursor/index.js')
 
 const provider = (id) => PROVIDERS.find((entry) => entry.id === id)
@@ -17,14 +17,6 @@ test('openrouter identifies this plugin', () => {
   const openrouter = provider('openrouter-free')
   assert.equal(openrouter.headers['HTTP-Referer'], 'https://github.com/CyrusAurora/dsh-subscriptions-lite')
   assert.equal(openrouter.headers['X-Title'], 'dsh-subscriptions-lite')
-})
-
-test('commandcode presents as the official CLI', () => {
-  const commandcode = provider('commandcode-free')
-  assert.match(commandcode.headers['User-Agent'], /^command-code\//)
-  assert.equal(commandcode.headers['x-cli-environment'], 'production')
-  assert.ok(commandcode.headers['x-command-code-version'])
-  assert.ok(commandcode.headers['x-session-id'])
 })
 
 test('openrouter free filter keeps :free and drops safety models', () => {
@@ -36,12 +28,28 @@ test('openrouter free filter keeps :free and drops safety models', () => {
   assert.equal(free({ id: 'some/paid-model', pricing: { prompt: 0.5, completion: 1 } }), false)
 })
 
-test('commandcode free filter only accepts the :free suffix', () => {
-  const { free } = provider('commandcode-free')
-  assert.equal(free({ id: 'recursive/flint-v1.0:free' }), true)
-  // Badge-only entries are retired or CLI-gated upstream (probed 2026-11-23).
-  assert.equal(free({ id: 'MiniMaxAI/MiniMax-M3-Free', display: { badge: 'free' } }), false)
-  assert.equal(free({ id: 'some/paid', pricing: { inputCost: 0, outputCost: 0 } }), false)
+test('only OpenRouter and Agnes remain as API-key providers', () => {
+  assert.deepEqual(PROVIDERS.map((entry) => entry.id), ['agnes-free', 'openrouter-free'])
+})
+
+test('a legacy single key and a multi-key store round-trip through the same credential value', () => {
+  assert.deepEqual(parseKeyStore('sk-old'), { accounts: [{ id: 'primary', apiKey: 'sk-old' }], activeId: 'primary' })
+  const value = serializeKeyStore({
+    accounts: [{ id: 'a', apiKey: 'sk-a', label: 'Personal' }, { id: 'b', apiKey: 'sk-b' }],
+    activeId: 'b',
+  })
+  assert.deepEqual(parseKeyStore(value), {
+    accounts: [{ id: 'a', apiKey: 'sk-a', label: 'Personal' }, { id: 'b', apiKey: 'sk-b' }],
+    activeId: 'b',
+  })
+  assert.equal(keyMask('sk-a'), '••••')
+  assert.equal(keyMask('sk-abcdefgh'), '••••efgh')
+  assert.equal(keyMask('sk-abcdefgh').includes('sk-abcdefgh'), false)
+})
+
+test('an unknown active id falls back to the first stored key', () => {
+  const value = JSON.stringify({ type: 'api-keys', activeId: 'gone', accounts: [{ id: 'a', apiKey: 'sk-a' }] })
+  assert.equal(parseKeyStore(value).activeId, 'a')
 })
 
 test('cursor refusal text names the DSH alternative', () => {
