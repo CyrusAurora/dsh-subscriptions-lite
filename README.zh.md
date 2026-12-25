@@ -14,10 +14,6 @@
 | CommandCode | API Key | id 以 `:free` 结尾的模型 |
 | Agnes | API Key | Agnes 的模型，支持文本和图片输入 |
 
-> **风险提示：** OpenCode 通道使用的是非官方、逆向得到的客户端接口，随时可能失效，也可能与该服务的条款冲突。Grok Build 通道使用官方 `@cursor/sdk`；该 SDK **不是** MIT 许可，使用须遵守其许可证和 Cursor 的条款，详见 [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES)。
-
-**Grok Build 现在是唯一的 Grok 入口。** Grok 和 Cursor 合并后，原来的 Cursor 账号和 Grok 账号都能登录 Grok Build。这张卡片可以保存多个账号：每个账号登录一次，再选择用哪个账号作为当前账号。旧的 xAI 设备码 Grok 通道（`xai-sub`）已退役，不再注册。
-
 ## 安装
 
 需要 Node.js 24.22.3 及以上（DeepSeek Harness 的要求）。从 GitHub 或本地目录安装时还需要 git。
@@ -130,5 +126,3 @@ npm test
 ## 许可证
 
 MIT，Copyright 2026 CyrusAurora。第三方代码及其许可证见 [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES)。官方 `@cursor/sdk` 依赖有其独立的非 MIT 许可证；本项目不重新许可也不 vendor 它的代码。
-
-插件依赖的 OpenCode 协议细节（端点、请求头、session id 格式、免费档接受哪些工具声明）最早由 [Ebony-Vinyl/dsh-our-free-model](https://github.com/Ebony-Vinyl/dsh-our-free-model) 记录。本插件没有使用它的代码，OpenCode 相关模块按 [docs/opencode-protocol.md](docs/opencode-protocol.md) 编写。

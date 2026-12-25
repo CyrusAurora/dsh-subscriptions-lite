@@ -14,10 +14,6 @@ A plugin for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)
 | CommandCode | API key | Models whose id ends in `:free` |
 | Agnes | API key | Agnes models, text and image input |
 
-> **Risk notice:** The OpenCode lane uses unofficial, reverse-engineered client interfaces. It may stop working at any time and may conflict with that service's terms. The Grok Build lane uses the official `@cursor/sdk`; that SDK is **not** MIT-licensed and is governed by its own license and Cursor's terms. See [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES).
-
-**Grok Build is now the only Grok connection.** After Grok and Cursor merged, former Cursor accounts and former Grok accounts can both sign in to Grok Build. The card can hold several accounts; sign in once per account and choose which one is active. The old xAI device-code Grok lane (`xai-sub`) is retired and is no longer registered.
-
 ## Install
 
 You need Node.js 24.22.3 or later (DeepSeek Harness requires it). The GitHub and local installs also need git.
@@ -130,5 +126,3 @@ Tests run without DeepSeek Harness installed; host modules and the official SDK'
 ## License
 
 MIT. Copyright 2026 CyrusAurora. Third-party code and its licenses are listed in [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES). The official `@cursor/sdk` dependency has its own non-MIT license; this project does not relicense or vendor its code.
-
-The OpenCode protocol details this plugin relies on (endpoints, headers, the session id format, which tool declarations the free tier accepts) were first documented by [Ebony-Vinyl/dsh-our-free-model](https://github.com/Ebony-Vinyl/dsh-our-free-model). No code from that project is used here; the OpenCode modules are written from [docs/opencode-protocol.md](docs/opencode-protocol.md).
