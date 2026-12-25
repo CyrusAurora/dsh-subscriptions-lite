@@ -7,8 +7,8 @@ import { existsSync } from 'node:fs'
 
 register('./stub-loader.mjs', import.meta.url)
 
-const { SdkCursorAdapter, classifySdkError } = await import('../lib/cursor-sdk/adapter.js')
-const { flattenSdkModels, parseSdkModelId, selectionForModelId, sdkModelId, tokenCount } = await import('../lib/cursor-sdk/models.js')
+const { SdkCursorAdapter, classifySdkError, listLocalSdkModels, AVAILABLE_MODELS_URL } = await import('../lib/cursor-sdk/adapter.js')
+const { flattenSdkModels, parseSdkModelId, sdkModelsFromAvailableModels, selectionForModelId, sdkModelId, tokenCount } = await import('../lib/cursor-sdk/models.js')
 const { buildSdkPrompt, toDshTokenUsage } = await import('../lib/cursor-sdk/transcript.js')
 
 const TOOL = {
@@ -107,6 +107,7 @@ function adapterWith(sdk) {
     sdk,
     auth: { async apiKey() { return 'test-api-key' } },
     resolveWorkspace: () => process.cwd(),
+    fetchModelList: async () => SDK_MODELS,
     settleMs: 5,
     modelsCacheTtlMs: 1,
   })
@@ -122,6 +123,42 @@ function baseOptions(overrides = {}) {
     ...overrides,
   }
 }
+
+test('SDK local AvailableModels maps to the same selectable model shape', () => {
+  const raw = { models: [
+    { name: 'grok-4.7', clientDisplayName: 'Grok 4.7', variants: [
+      { parameterValues: [{ id: 'context', value: '256k' }, { id: 'reasoning_effort', value: 'high' }], displayName: 'Grok 4.7 High' },
+      { parameterValues: [{ id: 'context', value: '500k' }, { id: 'reasoning_effort', value: 'low' }], isMaxMode: true, displayName: 'Grok 4.7 Low' },
+    ] },
+    { name: 'composer-2.5', clientDisplayName: 'Composer 2.5', variants: [{ parameterValues: [{ id: 'fast', value: 'true' }] }] },
+  ] }
+  const sdkModels = sdkModelsFromAvailableModels(raw)
+  assert.equal(sdkModels[0].id, 'grok-4.7')
+  assert.deepEqual(sdkModels[0].variants[0].params, [{ id: 'context', value: '256k' }, { id: 'reasoning_effort', value: 'high' }])
+  assert.equal(sdkModels[0].variants[1].isMaxMode, true)
+  const flat = flattenSdkModels(sdkModels)
+  assert.equal(flat.length, 3)
+  assert.ok(flat.some((entry) => entry.id === 'grok-4.7[context=256k,reasoning_effort=high]'))
+  assert.ok(flat.some((entry) => entry.selection.maxMode === true && entry.selection.id === 'grok-4.7'))
+})
+
+test('model discovery exchanges the SDK key and reads the local AvailableModels catalog', async () => {
+  const calls = []
+  const fetchImpl = async (url, init) => {
+    calls.push({ url, init })
+    if (url.includes('exchange_user_api_key')) return { accessToken: 'session-token' }
+    return { models: [{ name: 'grok-4.7', clientDisplayName: 'Grok 4.7', variants: [{ parameterValues: [{ id: 'reasoning_effort', value: 'high' }] }] }] }
+  }
+  const models = await listLocalSdkModels('key-abc', { fetchImpl })
+  assert.equal(models[0].id, 'grok-4.7')
+  assert.equal(calls.length, 2)
+  assert.match(calls[0].url, /exchange_user_api_key/)
+  assert.equal(calls[0].init.headers.authorization, 'Bearer key-abc')
+  assert.equal(calls[1].url, AVAILABLE_MODELS_URL)
+  assert.equal(calls[1].init.headers.authorization, 'Bearer session-token')
+  assert.equal(calls[1].init.headers['x-cursor-client-type'], 'cli')
+  assert.match(calls[1].init.body, /"useModelParameters":true/)
+})
 
 test('SDK model variants become stable selectable DSH model ids', () => {
   const models = flattenSdkModels(SDK_MODELS)

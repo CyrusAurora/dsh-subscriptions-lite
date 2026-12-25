@@ -91,6 +91,11 @@ start a new session after upgrading.
   documented public SDK APIs and may change. Failed reads are per account and
   never block model calls. Quota is cached for about a minute; Refresh catalog
   forces a refresh.
+- Model discovery reads the SDK local-session `AiService/AvailableModels`
+  catalog for the active account (after exchanging its SDK user key). It does
+  not use the Cloud Agents-only `Cursor.models.list`, which rejects accounts
+  without Cloud Agent access. Switching accounts invalidates the cached
+  catalog; the visible model list follows the active account.
 - Accounts are selected explicitly. There is no automatic failover or quota
   rotation between accounts; an in-flight run stays on its starting account.
 - The SDK receives a single serialized DSH transcript per user turn; DSH's
