@@ -73,7 +73,7 @@ Changes to checkboxes and switches save automatically after a short pause.
 
 Choose a workspace, then pick a model from the model picker as usual. Each provider shows only the models checked on its card; unchecked models stay on the settings page so you can turn them back on. Refreshing a catalogue keeps your selections. After changing the model list, start a new session to be sure the picker has the update.
 
-Grok Build models appear after the official SDK sign-in. Each account uses the local SDK session catalog for its own login, and available models can differ. The picker shows the active account's catalog. Use **Refresh catalog** after adding or switching accounts, and start a new session to refresh the picker.
+Grok Build models appear after the official SDK sign-in. Each account uses the local SDK session catalog for its own login, and available models can differ (the SuperGrok account has only its locked Grok 4.7). The picker shows the active account's catalog. Use **Refresh catalog** after adding or switching accounts, and start a new session to refresh the picker.
 
 Tool calls always run through DeepSeek Harness. For Grok Build, the plugin exposes the active DSH tools to the local SDK run as in-process custom tools. When the model calls one, DSH receives a normal tool call, executes it under the usual sandbox and approval rules, and returns the result to the same SDK run.
 

@@ -69,3 +69,57 @@ test('OpenCode lists distinct CLI accounts, dedupes rows, and keeps an explicit 
     rmSync(root, { recursive: true, force: true })
   }
 })
+
+test('switching OpenCode accounts during a token refresh does not reuse or cache the old account token', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'opencode-switch-refresh-'))
+  try {
+    const env = { XDG_DATA_HOME: join(root, 'xdg') }
+    const home = join(root, 'home')
+    mkdirSync(home, { recursive: true })
+    const dbPath = join(env.XDG_DATA_HOME, 'opencode', 'opencode.db')
+    mkdirSync(dirname(dbPath), { recursive: true })
+    const database = new DatabaseSync(dbPath)
+    database.exec('create table credential (id text, integration_id text, label text, value text, active integer, time_updated integer)')
+    const insert = database.prepare('insert into credential values (?, ?, ?, ?, ?, ?)')
+    const now = Date.now()
+    insert.run('row-a', 'opencode', 'Default', credential('a@example.com', 'user_a', 'a-old', now - 1000), 1, 10)
+    insert.run('row-b', 'opencode', 'Default', credential('b@example.com', 'user_b', 'b-old', now - 1000), 0, 20)
+    database.close()
+
+    let resolveFirstRefresh
+    const firstRefreshStarted = new Promise((resolve) => { resolveFirstRefresh = resolve })
+    let releaseFirstRefresh
+    const calls = []
+    const store = new CredentialStore({
+      dataDir: join(root, 'state'), env, home, log: () => {},
+      fetchImpl: async (url, init) => {
+        const body = JSON.parse(init.body)
+        calls.push(body.refresh_token)
+        if (body.refresh_token === 'refresh-a-old') {
+          resolveFirstRefresh()
+          await new Promise((resolve) => { releaseFirstRefresh = resolve })
+          return { ok: true, status: 200, json: async () => ({ access: 'a-refreshed', refresh: 'refresh-a-new', expires_in: 3600 }) }
+        }
+        return { ok: true, status: 200, json: async () => ({ access: 'b-refreshed', refresh: 'refresh-b-new', expires_in: 3600 }) }
+      },
+    })
+
+    const first = store.current()
+    await firstRefreshStarted
+    await store.selectAccount('user_b')
+    const second = store.current()
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    releaseFirstRefresh()
+    const [firstResult, secondResult] = await Promise.all([first, second])
+    assert.equal(firstResult.accountId, 'user_a')
+    assert.equal(firstResult.access, 'a-refreshed')
+    assert.equal(secondResult.accountId, 'user_b')
+    assert.equal(secondResult.access, 'b-refreshed')
+    assert.deepEqual(calls, ['refresh-a-old', 'refresh-b-old'])
+    const afterSwitch = await store.current()
+    assert.equal(afterSwitch.accountId, 'user_b')
+    assert.equal(afterSwitch.access, 'b-refreshed')
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})

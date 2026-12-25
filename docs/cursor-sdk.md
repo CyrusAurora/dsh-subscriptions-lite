@@ -96,7 +96,8 @@ start a new session after upgrading.
   not use the Cloud Agents-only `Cursor.models.list`, which rejects accounts
   without Cloud Agent access. A `displayConfiguration.lockedSelection` limits
   the list to that exact model and parameters (the SuperGrok account exposes
-  only its locked Grok 4.7 selection). Switching accounts invalidates the cached
+  only its locked Grok 4.7 selection). A locked model is always selected and
+  old hidden model ids cannot hide it. Switching accounts invalidates the cached
   catalog; the visible model list follows the active account.
 - Accounts are selected explicitly. There is no automatic failover or quota
   rotation between accounts; an in-flight run stays on its starting account.

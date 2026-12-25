@@ -156,6 +156,46 @@ test('a locked SuperGrok selection becomes the only model the account can pick',
   const flat = flattenSdkModels(sdkModelsFromAvailableModels(raw))
   assert.equal(flat.length, 1)
   assert.equal(flat[0].id, 'grok-4.7[context=256k,reasoning_effort=medium,fast=false]')
+  assert.equal(flat[0].locked, true)
+})
+
+test('legacy hidden model ids cannot hide the SuperGrok account’s forced selection', async () => {
+  const { visibleSdkModels } = await import('../lib/cursor-sdk/index.js')
+  const models = [{ id: 'forced', locked: true }, { id: 'optional' }]
+  assert.deepEqual(visibleSdkModels(models, ['forced', 'optional']).map((model) => model.id), ['forced'])
+  assert.deepEqual(visibleSdkModels(models, ['optional']).map((model) => model.id), ['forced'])
+  assert.deepEqual(visibleSdkModels(models, []).map((model) => model.id), ['forced', 'optional'])
+})
+
+
+test('a model list from the previous account cannot overwrite the new account cache', async () => {
+  const { sdk } = fakeSdk([])
+  let resolveOld
+  let markStarted
+  const old = new Promise((resolve) => { resolveOld = resolve })
+  const started = new Promise((resolve) => { markStarted = resolve })
+  let calls = 0
+  const adapter = new SdkCursorAdapter({
+    sdk,
+    auth: { async apiKey() { return 'test-api-key' } },
+    fetchModelList: async () => {
+      calls += 1
+      if (calls === 1) { markStarted(); return await old }
+      return [{ id: 'new-model', displayName: 'New', variants: [{ params: [] }] }]
+    },
+    modelsCacheTtlMs: 60000,
+  })
+  const stale = adapter.listModelsForRpc({ force: true })
+  await started
+  adapter.invalidateModels()
+  const fresh = await adapter.listModelsForRpc({ force: true })
+  assert.equal(fresh.length, 1)
+  assert.equal(fresh[0].id, 'new-model')
+  resolveOld(SDK_MODELS)
+  await stale
+  const cached = await adapter.listModelsForRpc()
+  assert.equal(cached.length, 1)
+  assert.equal(cached[0].id, 'new-model')
 })
 
 test('model discovery exchanges the SDK key and reads the local AvailableModels catalog', async () => {
@@ -584,4 +624,33 @@ test('LlmError codes from auth reach the DSH terminal failure unchanged', async 
   const events = await collect(adapter.stream(baseOptions()))
   assert.equal(events.at(-1).reason.kind, 'error')
   assert.equal(events.at(-1).reason.failure.code, 'MISSING_CREDENTIAL')
+})
+
+test('same-email accounts with different SDK user ids are kept separate', async () => {
+  const index = await import('../lib/cursor-sdk/index.js')
+  let stored
+  const store = {
+    async read() { return stored },
+    async write(value) { stored = value; return stored },
+    async clear() { stored = undefined },
+  }
+  const logins = [
+    { apiKey: 'key_cursor', email: 'same@example.com', userId: 101 },
+    { apiKey: 'key_grok', email: 'same@example.com', userId: 202 },
+    { apiKey: 'key_grok_2', email: 'same@example.com', userId: 202 },
+  ]
+  let cursor = 0
+  const sdk = { Cursor: {
+    auth: { login: async () => { const item = logins[cursor++]; return { apiKey: item.apiKey, email: item.email } } },
+    me: async ({ apiKey }) => { const item = logins.find((entry) => entry.apiKey === apiKey); return { userId: item.userId, userEmail: item.email } },
+  } }
+  const auth = new index.CursorSdkAuthService(store, { sdk })
+  await auth.login()
+  await auth.login()
+  assert.equal(stored.accounts.length, 2)
+  assert.deepEqual(stored.accounts.map((account) => account.userId).sort(), [101, 202])
+  assert.equal(await auth.apiKey(), 'key_grok')
+  await auth.login()
+  assert.equal(stored.accounts.length, 2, 'the matching user id still updates in place')
+  assert.equal(await auth.apiKey(), 'key_grok_2')
 })

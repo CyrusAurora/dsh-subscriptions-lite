@@ -148,8 +148,7 @@ test('a SuperGrok login matched by email supplies the Grok account quota without
   const fetchImpl = async (url, init) => {
     calls.push({ url, authorization: init.headers.authorization })
     if (url === EXCHANGE_URL) {
-      const token = tokenFor('auth0|c')
-      return { accessToken: token }
+      return { accessToken: tokenFor(init.headers.authorization.includes('key-g') ? 'grok|g' : 'auth0|c') }
     }
     return { enabled: true, billingCycleStart: '1797296696196', billingCycleEnd: '1800153211000', planUsage: { totalPercentUsed: 58, autoPercentUsed: 21, apiPercentUsed: 100 } }
   }
@@ -161,8 +160,37 @@ test('a SuperGrok login matched by email supplies the Grok account quota without
   assert.equal(grok.totalPercentUsed, 78)
   assert.equal(grok.billingCycleEnd, 2000)
   assert.equal(result.accounts.find((entry) => entry.id === 'c').kind, 'cursor-legacy')
-  assert.equal(calls.some((call) => call.authorization.includes('key-g')), false)
+  assert.equal(calls.filter((call) => call.url === EXCHANGE_URL).length, 2)
+  assert.equal(calls.filter((call) => call.url === QUOTA_URL).length, 1)
 })
+
+test('the same email on Cursor and Grok origins does not turn the Cursor account into SuperGrok', async () => {
+  const calls = []
+  const store = { read: async () => ({ accounts: [
+    { id: 'g', email: 'same@example.com', apiKey: 'key-g' },
+    { id: 'c', email: 'same@example.com', apiKey: 'key-c' },
+  ] }) }
+  const superGrok = { read: async () => ({ available: true, email: 'same@example.com', weeklyPercent: 78, periodStart: 1000, periodEnd: 2000 }) }
+  const fetchImpl = async (url, init) => {
+    calls.push({ url, authorization: init.headers.authorization })
+    if (url === EXCHANGE_URL) {
+      return { accessToken: tokenFor(init.headers.authorization.includes('key-g') ? 'grok|g' : 'auth0|c') }
+    }
+    return { enabled: true, billingCycleStart: '1797296696196', billingCycleEnd: '1800153211000', planUsage: { totalPercentUsed: 58, autoPercentUsed: 21, apiPercentUsed: 100 } }
+  }
+  const reader = new CursorSdkQuotaReader({ store, fetchImpl, superGrok, ttlMs: 0 })
+  const result = await reader.read()
+  const grok = result.accounts.find((entry) => entry.id === 'g')
+  const cursor = result.accounts.find((entry) => entry.id === 'c')
+  assert.equal(grok.kind, 'supergrok')
+  assert.equal(grok.totalPercentUsed, 78)
+  assert.equal(cursor.kind, 'cursor-legacy')
+  assert.equal(cursor.available, true)
+  assert.equal(cursor.apiPercentUsed, 100)
+  assert.equal(calls.filter((call) => call.url === QUOTA_URL).length, 1)
+  assert.equal(calls.find((call) => call.url === QUOTA_URL).authorization, `Bearer ${tokenFor('auth0|c')}`)
+})
+
 
 test('quota reader returns no rows without credentials and does not call the network', async () => {
   let called = 0
