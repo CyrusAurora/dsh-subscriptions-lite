@@ -27,8 +27,11 @@ settings page and stores the accounts in one DeepSeek Harness credential:
 ```
 
 Only account ids, emails, expiry dates and the active flag are returned to the
-browser page; API keys never leave the host. A sign-in adds an account, updates
-it if the same `userId`/email signs in again, and makes it active. The card can
+browser page; API keys never leave the host. A sign-in with a `userId`
+matches an existing account by that id first; email is used for old rows that
+never stored a `userId`. If the login itself has no `userId`, it falls back to
+email. Two accounts with the same email but different user ids therefore stay
+separate. The matched account's key is updated and made active. The card can
 switch or remove accounts. Switching affects the next new user turn; a running
 SDK run keeps the account it started with.
 
@@ -61,9 +64,14 @@ credential reference.
 
 ## Models
 
-`Cursor.models.list()` returns model families with parameter variants. The
-adapter flattens each variant into one DSH model id that encodes the complete
-SDK `ModelSelection`, for example:
+The adapter reads the SDK's local-session model catalog from
+`AiService/AvailableModels` for the active account, after exchanging its SDK
+user key for an access token. It does not use `Cursor.models.list()`: that is
+the Cloud Agents API and rejects accounts without Cloud Agent access,
+including the SuperGrok account.
+
+The adapter flattens each model family and parameter variant into one DSH
+model id that encodes the complete SDK `ModelSelection`, for example:
 
 ```text
 grok-4.7[context=256k,reasoning_effort=xhigh,fast=true]
@@ -72,6 +80,21 @@ grok-4.7[context=256k,reasoning_effort=xhigh,fast=true]
 The picker name shows the readable combination. Existing DSH sessions may
 still refer to model ids from the previous adapter; pick a current model or
 start a new session after upgrading.
+
+If the response includes `displayConfiguration.lockedSelection`, the adapter
+exposes only that model and its parameters and marks it `locked`, so old
+hidden-model ids cannot hide it. On 2026-12-25 the legacy SuperGrok account's
+raw response still contained 60 models (16 Grok 4.7 variants), but the lock
+pinned Grok 4.7 to `context=256k`, `reasoning_effort=medium`, and `fast=false`.
+Direct requests with low/high/xhigh (Fast off) were rejected with `Model
+unavailable on Free ... fixed settings`. That is a server-side entitlement
+mapping, not missing model discovery. The [official Grok 4.7
+documentation](https://docs.grok.com/build/agents-window/help/models-and-usage/grok-4-7)
+states that Plus and legacy Start also fix Grok 4.7 at medium; the official
+Unify flow is the account-level path to a plan that offers all effort levels.
+Switching accounts invalidates the cached catalog, including in-flight
+responses from the previous account; the visible model list follows the active
+account.
 
 ## Limits
 
@@ -84,21 +107,17 @@ start a new session after upgrading.
   settings card exchanges the SDK user API key for an access token and reads
   Cursor CLI's `DashboardService/GetCurrentPeriodUsage` endpoint. A weekly
   cycle means The X Subscription's single shared weekly pool. A monthly cycle
-  belongs to a legacy Cursor plan (Grok / Composer and Other models). Former
-  Grok / SuperGrok accounts are matched by the xAI userinfo email and read the
-  previous `cli-chat-proxy.grok.com/v1/billing?format=credits` weekly quota;
+  belongs to a legacy Cursor plan (Grok / Composer and Other models). After
+  the exchanged token confirms a `grok|` origin, a former Grok / SuperGrok
+  account is matched by the xAI userinfo email and reads the previous
+  `cli-chat-proxy.grok.com/v1/billing?format=credits` weekly quota;
   that xAI token refreshes automatically. These quota endpoints are not
   documented public SDK APIs and may change. Failed reads are per account and
   never block model calls. Quota is cached for about a minute; Refresh catalog
   forces a refresh.
-- Model discovery reads the SDK local-session `AiService/AvailableModels`
-  catalog for the active account (after exchanging its SDK user key). It does
-  not use the Cloud Agents-only `Cursor.models.list`, which rejects accounts
-  without Cloud Agent access. A `displayConfiguration.lockedSelection` limits
-  the list to that exact model and parameters (the SuperGrok account exposes
-  only its locked Grok 4.7 selection). A locked model is always selected and
-  old hidden model ids cannot hide it. Switching accounts invalidates the cached
-  catalog; the visible model list follows the active account.
+- Model discovery uses the SDK local-session `AiService/AvailableModels` catalog, not
+the Cloud Agents-only `Cursor.models.list`. See **Models** for the
+`lockedSelection` behavior and the current legacy SuperGrok entitlement.
 - Accounts are selected explicitly. There is no automatic failover or quota
   rotation between accounts; an in-flight run stays on its starting account.
 - The SDK receives a single serialized DSH transcript per user turn; DSH's

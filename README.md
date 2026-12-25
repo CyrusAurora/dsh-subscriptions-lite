@@ -16,7 +16,7 @@ A plugin for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)
 
 ## Install
 
-You need Node.js 24.22.3 or later (DeepSeek Harness requires it). The GitHub and local installs also need git.
+You need Node.js `^24.22.3` or `>=26.13.1` (DeepSeek Harness 0.3.0-rc.5's engines; the plugin package itself supports `>=22.19`). The GitHub and local installs also need git.
 
 **1. Get the `dsh` command.** Install DeepSeek Harness 0.3.0-rc.2 or later from npm and check the version:
 
@@ -73,7 +73,7 @@ Changes to checkboxes and switches save automatically after a short pause.
 
 Choose a workspace, then pick a model from the model picker as usual. Each provider shows only the models checked on its card; unchecked models stay on the settings page so you can turn them back on. Refreshing a catalogue keeps your selections. After changing the model list, start a new session to be sure the picker has the update.
 
-Grok Build models appear after the official SDK sign-in. Each account uses the local SDK session catalog for its own login, and available models can differ (the SuperGrok account has only its locked Grok 4.7). The picker shows the active account's catalog. Use **Refresh catalog** after adding or switching accounts, and start a new session to refresh the picker.
+Grok Build models appear after the official SDK sign-in. Each account uses the local SDK session catalog for its own login, and available models can differ (the SuperGrok account has only its locked Grok 4.7: 256k context, medium reasoning effort, Fast off). The picker shows the active account's catalog. Use **Refresh catalog** after adding or switching accounts, and start a new session to refresh the picker.
 
 Tool calls always run through DeepSeek Harness. For Grok Build, the plugin exposes the active DSH tools to the local SDK run as in-process custom tools. When the model calls one, DSH receives a normal tool call, executes it under the usual sandbox and approval rules, and returns the result to the same SDK run.
 
@@ -90,7 +90,7 @@ Tool calls always run through DeepSeek Harness. For Grok Build, the plugin expos
 - OpenCode requests carry the client version that service expects; a change on its side can reject requests until the plugin is updated.
 - OpenCode token refresh uses the CLI's device-grant endpoint. If refresh fails, the stored token is used, then the anonymous pool.
 - Grok Build uses the official SDK's **local** mode, not its cloud or CLI mode. The `@cursor/sdk` package and its platform runtime are installed as npm dependencies under their own license (not MIT); they are not vendored into this MIT project.
-- The SDK has no plan-quota method. Cursor accounts use Cursor CLI's read-only `DashboardService/GetCurrentPeriodUsage` endpoint; the account key is exchanged for an access token and the cycle length distinguishes a shared weekly pool from legacy monthly two-pool plans. Original Grok / SuperGrok accounts are matched by the xAI login's email and use the previous CLI-proxy billing quota, with the xAI token and email lookup refreshed automatically. These are not documented public SDK APIs and may change. A failed read is shown per account and does not affect other accounts or model calls. Quota is cached for about a minute; **Refresh catalog** forces a refresh.
+- The SDK has no plan-quota method. Cursor accounts use Cursor CLI's read-only `DashboardService/GetCurrentPeriodUsage` endpoint; the account key is exchanged for an access token and the cycle length distinguishes a shared weekly pool from legacy monthly two-pool plans. Original Grok / SuperGrok accounts must have an SDK access token with the `grok|` origin before the xAI login's email is matched; they then use the previous CLI-proxy billing quota, with the xAI token and email lookup refreshed automatically. These are not documented public SDK APIs and may change. A failed read is shown per account and does not affect other accounts or model calls. Quota is cached for about a minute; **Refresh catalog** forces a refresh.
 - Account switching is explicit. It affects the next SDK run; an already running turn keeps the account it started with. There is no automatic account failover.
 - A fresh local SDK agent is built from the DSH transcript for each new user turn. Compaction, history edits and branches are therefore reflected automatically. Model ids saved by the previous reverse-engineered Cursor adapter or the retired `xai-sub` provider may not exist in the new catalog; start a new session or pick a current Grok Build model after upgrading.
 - The old xAI OAuth file (`$DSH_HOME/subscriptions-lite/xai.json`) is used only to read the original Grok / SuperGrok account's weekly quota; it no longer registers a model provider. Keep it to continue seeing that quota.
@@ -111,6 +111,7 @@ Tool calls always run through DeepSeek Harness. For Grok Build, the plugin expos
 - **After upgrading, Grok Build shows as signed out, or my old Grok card disappeared:** the old Cursor OAuth login and xAI device-code login cannot be used by the official SDK, and the old Grok card has been retired. Click **Browser sign-in** once for each account (former Cursor and former Grok); the new SDK keys replace the old stored credential. No separate CLI sign-in is needed.
 - **How do I add my second account?** Click **Add account**. If the browser reuses the previous sign-in, switch accounts there (or use another browser profile) and complete the page; the account is added when it returns. Select **Use** beside the account that should serve new turns.
 - **Grok Build has no models after signing in or switching accounts:** click **Refresh catalog**, then start a new session so the model picker reloads. If the catalog still fails, remove and add that account again.
+- **Why does my SuperGrok account show only Grok 4.7 at medium effort with no reasoning choices?** As measured on 2026-12-25, Grok Build treats this legacy SuperGrok login as `Free (with SuperGrok)`. The raw `AvailableModels` response had the full 60-model catalog (16 Grok 4.7 variants), but its `displayConfiguration.lockedSelection` pinned the usable choice to `grok-4.7`, `context=256k`, `reasoning_effort=medium`, `fast=false`. Direct requests with high / xhigh / low all returned `Model unavailable on Free ... fixed settings`. The plugin's `xai.json` is only used to read weekly quota and does not register the retired xAI model route; getting effort choices through the official service requires unifying the account to The X Subscription. See the [official Grok 4.7 docs](https://docs.grok.com/build/agents-window/help/models-and-usage/grok-4-7).
 - **A Grok Build run says `not signed in` or the model provider is unavailable:** confirm the Grok Build card is enabled and signed in, and that the SDK dependency installed with the plugin. Do not install a Cursor CLI to fix it.
 - **A newly checked model is not in the picker:** start a new session.
 

@@ -1,0 +1,28 @@
+# AGENTS.md
+
+`dsh-subscriptions-lite` is a DeepSeek Harness plugin that manages Grok Build (official local `@cursor/sdk`), OpenCode, and free OpenRouter/Agnes providers from one settings page.
+
+## Run and check
+
+- Package engines: Node `>=22.19`; DeepSeek Harness 0.3.0-rc.5 requires `^24.22.3 || >=26.13.1`.
+- `npm ci && npm test`. There is no build step.
+- Tests use `test/stub-loader.mjs` and fake hosts/SDKs. Never call live services, or commit tokens, real emails, or personal paths in tests.
+- Update `README.md` and `README.zh.md` together for user-visible changes; keep `CHANGELOG.md` as history and `docs/` as the implementation reference.
+
+## Layout
+
+- `root.js` registers all providers plus the settings control channel as one package-root Loader row. Do not split provider entries into separate subpath modules.
+- `lib/cursor-sdk/` is the only registered Grok provider. It uses local SDK agents, the account-local `AiService/AvailableModels` catalog, and per-account quota readers.
+- `lib/opencode/` reads the OpenCode CLI's SQLite/auth state and supports plugin-side account selection; `lib/opencode/assets/` must stay byte-identical to upstream.
+- `lib/free-api.js` owns OpenRouter and Agnes; multiple API keys live in one DSH credential as an `api-keys` JSON store. A legacy single key is accepted.
+- `lib/client.js` is the settings page and `lib/control.js` is its snapshot RPC.
+- `lib/cursor/`, `lib/grok.js`, and `lib/grok/` are retired implementations kept for reference; `root.js` does not register them. Do not re-enable them without a product decision.
+- When `.codegraph/` exists it is a local-only index; `codegraph explore` is available for call-path checks.
+
+## Conventions
+
+- ESM JavaScript, no build. Add or update a test for every behavior change.
+- Keep settings UI copy functional and short; do not add defensive or explanatory boilerplate.
+- API keys and SDK keys live in DSH credentials; `$DSH_HOME/subscriptions-lite/xai.json` is only for the legacy SuperGrok weekly quota and must remain 0600.
+- `lib/cursor-sdk/models.js` reads local-session `AvailableModels`; `Cursor.models.list` is the Cloud Agents API and is not the local catalog.
+- Verified 2026-12-25: Grok Build pins the legacy SuperGrok login to `displayConfiguration.lockedSelection` = Grok 4.7, context 256k, reasoning_effort medium, fast false. The raw catalog still contains all variants; non-medium effort requests are rejected as `Free (with SuperGrok)`. This is a server entitlement, not missing discovery. See the README troubleshooting entry and `docs/cursor-sdk.md`.
