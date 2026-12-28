@@ -2,6 +2,8 @@
 
 ## 0.6.0 – 2026-12-25
 
+- DSH 0.4.0-rc.1 compatibility: raised `engines.dsh` and the DSH peer dependency ranges from `^0.3.0-rc.2` to `^0.4.0-rc.1`. Checked the 0.4.0-alpha.1 through alpha.3 upgrade guides; none of their changed surfaces are used by this plugin.
+
 - Grok Build: replaced the reverse-engineered Cursor adapter with local agents from the official `@cursor/sdk` 1.7.0. The SDK and its per-platform runtime are installed as npm dependencies, so the plugin stays self-contained and does not require a separate Cursor or Grok Build CLI.
 - Grok Build: browser sign-in now uses the official SDK flow and stores the per-account user API keys it mints in DSH credentials. The card can hold multiple accounts (former Cursor and former Grok accounts both work), add more with **Browser sign-in / Add account**, switch the active account and remove one. Accounts that share an email but have different SDK user ids stay separate instead of replacing each other. The old Cursor OAuth credential and old model ids are not reused; sign in again and start a new session after upgrading.
 - Grok Build: DSH tools are exposed to the SDK run as in-process custom tools. A tool call is handed to DSH as a normal tool-call block; the next DSH step returns its result to the same waiting SDK run, preserving DSH sandbox, approval and tool cards.

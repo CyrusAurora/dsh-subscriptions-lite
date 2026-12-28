@@ -16,9 +16,9 @@ A plugin for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)
 
 ## Install
 
-You need Node.js `^24.22.3` or `>=26.13.1` (DeepSeek Harness 0.3.0-rc.5's engines; the plugin package itself supports `>=22.19`). The GitHub and local installs also need git.
+You need Node.js `^24.22.3` or `>=26.13.1` (DeepSeek Harness 0.4.0-rc.1's engines; the plugin package itself supports `>=22.19`). The GitHub and local installs also need git.
 
-**1. Get the `dsh` command.** Install DeepSeek Harness 0.3.0-rc.2 or later from npm and check the version:
+**1. Get the `dsh` command.** Install DeepSeek Harness 0.4.0-rc.1 or later from npm and check the version:
 
 ```sh
 npm install -g @deepseek-ai/dsh
@@ -27,13 +27,7 @@ dsh --version
 
 To skip the global install, replace `dsh` with `npx -y @deepseek-ai/dsh` in every command below.
 
-**2. Add the plugin.** Plugins are installed per profile. `web` is the profile `dsh web` starts; the DSH Desktop app uses the `desktop` profile. In DSH Desktop, add the plugin from its built-in **Plugins** page (for a local install, choose the checkout directory). In a terminal, use `--profile desktop` instead of `--profile web` for Desktop. From npm:
-
-```sh
-dsh plugin --profile web add dsh-subscriptions-lite
-```
-
-Or from GitHub's `main` branch, which installs the latest commit at install time:
+**2. Add the plugin.** Plugins are installed per profile. `web` is the profile `dsh web` starts; the DSH Desktop app uses the `desktop` profile. In DSH Desktop, add the plugin from its built-in **Plugins** page (for a local install, choose the checkout directory). In a terminal, use `--profile desktop` instead of `--profile web` for Desktop. DSH 0.4.0-rc.1 requires the GitHub `main` branch: as of 2026-12-28, npm's 0.5.4 still supports DSH 0.3 only:
 
 ```sh
 dsh plugin --profile web add github:CyrusAurora/dsh-subscriptions-lite

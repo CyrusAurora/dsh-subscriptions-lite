@@ -4,7 +4,7 @@
 
 ## Run and check
 
-- Package engines: Node `>=22.19`; DeepSeek Harness 0.3.0-rc.5 requires `^24.22.3 || >=26.13.1`.
+- Package engines: Node `>=22.19`; DeepSeek Harness compatibility is declared as `engines.dsh: ^0.4.0-rc.1` (verified against installed 0.4.0-rc.1, Node `^24.22.3 || >=26.13.1`).
 - `npm ci && npm test`. There is no build step.
 - Tests use `test/stub-loader.mjs` and fake hosts/SDKs. Never call live services, or commit tokens, real emails, or personal paths in tests.
 - Update `README.md` and `README.zh.md` together for user-visible changes; keep `CHANGELOG.md` as history and `docs/` as the implementation reference.

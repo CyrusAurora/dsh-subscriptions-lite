@@ -16,9 +16,9 @@
 
 ## 安装
 
-需要 Node.js `^24.22.3` 或 `>=26.13.1`（DeepSeek Harness 0.3.0-rc.5 的 engines 要求；插件包本身支持 `>=22.19`）。从 GitHub 或本地目录安装时还需要 git。
+需要 Node.js `^24.22.3` 或 `>=26.13.1`（DeepSeek Harness 0.4.0-rc.1 的 engines 要求；插件包本身支持 `>=22.19`）。从 GitHub 或本地目录安装时还需要 git。
 
-**1. 装好 `dsh` 命令。** 从 npm 安装 DeepSeek Harness 0.3.0-rc.2 或更新版本，并确认版本：
+**1. 装好 `dsh` 命令。** 从 npm 安装 DeepSeek Harness 0.4.0-rc.1 或更新版本，并确认版本：
 
 ```sh
 npm install -g @deepseek-ai/dsh
@@ -27,13 +27,7 @@ dsh --version
 
 不想全局安装，就把下面每条命令里的 `dsh` 换成 `npx -y @deepseek-ai/dsh`。
 
-**2. 安装插件。** 插件按 profile 安装：`web` 是 `dsh web` 使用的 profile，DSH 桌面版使用 `desktop` profile。桌面版在应用内的 **插件** 页安装（本地目录就选择 clone 出来的目录）；如果在终端里给桌面版安装，把下面命令的 `--profile web` 换成 `--profile desktop`。从 npm 安装：
-
-```sh
-dsh plugin --profile web add dsh-subscriptions-lite
-```
-
-也可以从 GitHub 的 `main` 分支安装，安装时会取当时最新的提交：
+**2. 安装插件。** 插件按 profile 安装：`web` 是 `dsh web` 使用的 profile，DSH 桌面版使用 `desktop` profile。桌面版在应用内的 **插件** 页安装（本地目录就选择 clone 出来的目录）；如果在终端里给桌面版安装，把下面命令的 `--profile web` 换成 `--profile desktop`。DeepSeek Harness 0.4.0-rc.1 需要从 GitHub 的 `main` 分支安装（截至 2026-12-28，npm 上的 0.5.4 仍只兼容 DSH 0.3）：
 
 ```sh
 dsh plugin --profile web add github:CyrusAurora/dsh-subscriptions-lite
