@@ -37,7 +37,7 @@ test('exchange-token subject and cycle length classify the account systems and q
   assert.equal(quotaKind({ billingCycleStart: 0, billingCycleEnd: 31 * 86400000 }), 'cursor-legacy')
 })
 
-test('Grok-origin accounts read the Cursor-side included usage that SDK calls charge', async () => {
+test('Grok-origin accounts without a saved xAI login keep using Cursor included usage', async () => {
   const calls = []
   const store = { read: async () => ({ accounts: [{ id: 'grok', email: 'g@example.com', apiKey: 'key-grok' }] }) }
   const fetchImpl = async (url, init) => {
@@ -140,71 +140,90 @@ test('a transient network failure is retried once; a permanent failure is not', 
   assert.equal(value.accounts[0].available, true)
 })
 
-test('SuperGrok weekly quota is attached beside the Cursor included-usage meter', async () => {
+test('matched SuperGrok accounts show the xAI weekly quota they actually charge', async () => {
   const calls = []
   const store = { read: async () => ({ accounts: [
     { id: 'g', email: 'G@Example.com', apiKey: 'key-g' },
     { id: 'c', email: 'c@example.com', apiKey: 'key-c' },
   ] }) }
-  const superGrok = { read: async () => ({ available: true, email: 'g@example.com', weeklyPercent: 78, periodStart: 1000, periodEnd: 2000 }) }
+  const superGrok = {
+    hasToken: async () => true,
+    identity: async () => ({ available: true, email: 'g@example.com' }),
+    read: async () => ({ available: true, email: 'g@example.com', weeklyPercent: 78, periodStart: 1000, periodEnd: 2000 }),
+  }
   const fetchImpl = async (url, init) => {
     calls.push({ url, authorization: init.headers.authorization })
     if (url === EXCHANGE_URL) {
       return { accessToken: tokenFor(init.headers.authorization.includes('key-g') ? 'grok|g' : 'auth0|c') }
     }
-    const grokAccount = init.headers.authorization === `Bearer ${tokenFor('grok|g')}`
-    return { enabled: true, billingCycleStart: '1797296696196', billingCycleEnd: '1800153211000', planUsage: grokAccount
-      ? { totalPercentUsed: 3, autoPercentUsed: 6, apiPercentUsed: 0 }
-      : { totalPercentUsed: 58, autoPercentUsed: 21, apiPercentUsed: 100 } }
+    return { enabled: true, billingCycleStart: '1797296696196', billingCycleEnd: '1800153211000', planUsage: { totalPercentUsed: 58, autoPercentUsed: 21, apiPercentUsed: 100 } }
   }
   const reader = new CursorSdkQuotaReader({ store, fetchImpl, superGrok, ttlMs: 0 })
   const result = await reader.read()
   const grok = result.accounts.find((entry) => entry.id === 'g')
   const cursor = result.accounts.find((entry) => entry.id === 'c')
-  assert.equal(grok.kind, 'cursor-legacy')
+  assert.equal(grok.kind, 'supergrok')
   assert.equal(grok.available, true)
-  assert.equal(grok.totalPercentUsed, 3)
-  assert.equal(grok.autoPercentUsed, 6)
-  assert.equal(grok.superGrok.weeklyPercent, 78)
-  assert.equal(grok.superGrok.periodEnd, 2000)
+  assert.equal(grok.totalPercentUsed, 78)
+  assert.equal(grok.billingCycleStart, 1000)
+  assert.equal(grok.billingCycleEnd, 2000)
+  assert.equal('autoPercentUsed' in grok, false)
+  assert.equal('superGrok' in grok, false)
   assert.equal(cursor.kind, 'cursor-legacy')
   assert.equal(cursor.totalPercentUsed, 58)
-  assert.equal(cursor.superGrok, undefined)
   assert.equal(calls.filter((call) => call.url === EXCHANGE_URL).length, 2)
-  assert.equal(calls.filter((call) => call.url === QUOTA_URL).length, 2)
+  assert.equal(calls.filter((call) => call.url === QUOTA_URL).length, 1)
 })
 
-test('the same email keeps the SuperGrok weekly field only on the grok-origin account', async () => {
+test('the same email keeps the Grok route only on the grok-origin account', async () => {
   const calls = []
   const store = { read: async () => ({ accounts: [
     { id: 'g', email: 'same@example.com', apiKey: 'key-g' },
     { id: 'c', email: 'same@example.com', apiKey: 'key-c' },
   ] }) }
-  const superGrok = { read: async () => ({ available: true, email: 'same@example.com', weeklyPercent: 78, periodStart: 1000, periodEnd: 2000 }) }
+  const superGrok = {
+    hasToken: async () => true,
+    identity: async () => ({ available: true, email: 'same@example.com' }),
+    read: async () => ({ available: true, email: 'same@example.com', weeklyPercent: 78, periodStart: 1000, periodEnd: 2000 }),
+  }
   const fetchImpl = async (url, init) => {
     calls.push({ url, authorization: init.headers.authorization })
     if (url === EXCHANGE_URL) {
       return { accessToken: tokenFor(init.headers.authorization.includes('key-g') ? 'grok|g' : 'auth0|c') }
     }
-    const grokAccount = init.headers.authorization === `Bearer ${tokenFor('grok|g')}`
-    return { enabled: true, billingCycleStart: '1797296696196', billingCycleEnd: '1800153211000', planUsage: grokAccount
-      ? { totalPercentUsed: 3, autoPercentUsed: 6, apiPercentUsed: 0 }
-      : { totalPercentUsed: 58, autoPercentUsed: 21, apiPercentUsed: 100 } }
+    return { enabled: true, billingCycleStart: '1797296696196', billingCycleEnd: '1800153211000', planUsage: { totalPercentUsed: 58, autoPercentUsed: 21, apiPercentUsed: 100 } }
   }
   const reader = new CursorSdkQuotaReader({ store, fetchImpl, superGrok, ttlMs: 0 })
   const result = await reader.read()
   const grok = result.accounts.find((entry) => entry.id === 'g')
   const cursor = result.accounts.find((entry) => entry.id === 'c')
-  assert.equal(grok.kind, 'cursor-legacy')
-  assert.equal(grok.totalPercentUsed, 3)
-  assert.equal(grok.superGrok.weeklyPercent, 78)
+  assert.equal(grok.kind, 'supergrok')
+  assert.equal(grok.totalPercentUsed, 78)
   assert.equal(cursor.kind, 'cursor-legacy')
   assert.equal(cursor.available, true)
   assert.equal(cursor.totalPercentUsed, 58)
-  assert.equal(cursor.apiPercentUsed, 100)
-  assert.equal(cursor.superGrok, undefined)
-  assert.equal(calls.filter((call) => call.url === QUOTA_URL).length, 2)
+  assert.equal(cursor.autoPercentUsed, 21)
+  assert.equal(calls.filter((call) => call.url === QUOTA_URL).length, 1)
   assert.equal(calls.find((call) => call.authorization === 'Bearer key-g') !== undefined, true)
+})
+
+test('a broken saved xAI login reports an error instead of showing Cursor usage for a Grok account', async () => {
+  const calls = []
+  const store = { read: async () => ({ accounts: [{ id: 'g', email: 'g@example.com', apiKey: 'key-g' }] }) }
+  const superGrok = {
+    hasToken: async () => true,
+    identity: async () => ({ available: false, error: 'invalid_grant' }),
+    read: async () => ({ available: false, error: 'invalid_grant' }),
+  }
+  const fetchImpl = async (url) => {
+    calls.push(url)
+    if (url === EXCHANGE_URL) return { accessToken: tokenFor('grok|g') }
+    throw new Error('Cursor quota should not be requested')
+  }
+  const value = await new CursorSdkQuotaReader({ store, fetchImpl, superGrok, ttlMs: 0 }).read()
+  assert.equal(value.accounts[0].available, false)
+  assert.match(value.accounts[0].error, /SuperGrok xAI sign-in unavailable/)
+  assert.equal(calls.includes(QUOTA_URL), false)
 })
 
 
