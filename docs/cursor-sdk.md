@@ -33,7 +33,7 @@ matches an existing account by that id first; email is used for old rows that
 never stored a `userId`. If the login itself has no `userId`, it falls back to
 email. Two accounts with the same email but different user ids therefore stay
 separate. The matched account's key is updated and made active. The card can
-switch or remove accounts. Switching affects the next new user turn; a running
+switch or sign out of accounts. Switching affects the next new user turn; a running
 turn keeps the account it started with.
 
 The 0.6.0 single-account JSON shape is still read as a one-account store. The

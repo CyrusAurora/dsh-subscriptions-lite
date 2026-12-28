@@ -2,6 +2,7 @@
 
 ## 0.6.0 – 2026-12-25
 
+- Grok Build settings card: signing out of a Cursor account now uses the same **Sign out** wording as SuperGrok, and the SuperGrok login button reads **xAI sign-in**.
 - Grok Build: matched former Grok / SuperGrok accounts now route model requests through pi-ai's official xAI Responses provider using the saved xAI OAuth login, charging the SuperGrok weekly quota instead of Cursor's included-usage pool. Cursor-origin accounts continue using the official local `@cursor/sdk`. Account routing requires both the `grok|` SDK token origin and a matching xAI userinfo email; a saved but broken or mismatched xAI login reports an error rather than silently falling back to Cursor included usage. The Grok Build card shows the charged meter per account (SuperGrok weekly quota for matched Grok accounts, Cursor pools for Cursor accounts) and has SuperGrok (xAI) device sign-in/sign-out controls. Live verified on 2026-12-28: the legacy SuperGrok account's Cursor auto pool was 100% and returned Cursor's usage-limit error while xAI billing showed 78%; after routing, real xAI Responses streams and a DSH transcript with tool history succeeded.
 - DSH 0.4.0-rc.1 compatibility: raised `engines.dsh` and the DSH peer dependency ranges from `^0.3.0-rc.2` to `^0.4.0-rc.1`. Checked the 0.4.0-alpha.1 through alpha.3 upgrade guides; none of their changed surfaces are used by this plugin.
 
