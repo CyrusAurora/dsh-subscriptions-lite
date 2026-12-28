@@ -1,17 +1,18 @@
 # dsh-subscriptions-lite
 
-A plugin for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) that adds your Grok Build and OpenCode subscriptions, plus free models from OpenRouter and Agnes, as model providers on one settings page. Former Cursor accounts run Grok Build locally through the official `@cursor/sdk`; former Grok accounts use the xAI subscription once matched to SuperGrok sign-in. No separate Cursor or Grok Build CLI is required.
+A plugin for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) that adds your SuperGrok, Grok Build (Cursor) and OpenCode subscriptions, plus free models from OpenRouter and Agnes, as model providers on one settings page. SuperGrok uses xAI sign-in and the official xAI Responses API; Cursor SDK accounts run Grok Build locally through the official `@cursor/sdk`. No separate Cursor or Grok Build CLI is required.
 
 [中文](README.zh.md)
 
 ## Providers
 
-| Provider | Sign-in | Models |
-|---|---|---|
-| Grok Build | Cursor accounts: browser login via the official `@cursor/sdk`; SuperGrok: device-code xAI sign-in on the card | Models and variant combinations from the SDK catalog; context, reasoning effort and fast mode are part of the model id |
-| OpenCode | Your OpenCode CLI login, or the anonymous free pool | OpenCode's free models; image input where the catalogue allows it |
-| OpenRouter | API key | Models with zero prompt and completion price; image input where OpenRouter lists it |
-| Agnes | API key | Agnes models, text and image input |
+| Provider | Sign-in | Models | Usage |
+|---|---|---|---|
+| SuperGrok (xAI) | xAI device-code sign-in on the card | Grok models from pi-ai's official xAI catalogue (Grok 4.3 / 4.5 / 4.6 / 4.7), with reasoning efforts | SuperGrok weekly quota |
+| Grok Build (Cursor) | Browser login via the official `@cursor/sdk`, multiple accounts supported | Models and variant combinations from the SDK catalog; context, reasoning effort and fast mode are part of the model id | Cursor included usage |
+| OpenCode | Your OpenCode CLI login, or the anonymous free pool | OpenCode's free models; image input where the catalogue allows it | OpenCode free pool |
+| OpenRouter | API key | Models with zero prompt and completion price; image input where OpenRouter lists it | OpenRouter free models |
+| Agnes | API key | Agnes models, text and image input | Agnes free models |
 
 
 ## Install
@@ -57,7 +58,8 @@ Open the address it prints, `http://127.0.0.1:3080/?token=...`, including the to
 
 Open **More** (bottom left) → **Settings** → **Subscriptions**. Each provider has its own card with a sign-in or API key field, an enable switch and a model list. **Refresh catalog** reports how many models it found, or asks you to sign in or save a key first.
 
-- **Grok Build:** click **Browser sign-in** and authorize on the Grok Build page. Either a former Cursor account or a former Grok account works. The official SDK mints a user API key and the plugin stores it in DeepSeek Harness's credential store; each sign-in adds an account to the card. Use **Add account** for the second account, and **Use** to switch the active one. Sign in to **SuperGrok (xAI)** at the bottom of the card with the xAI device code. Former Cursor accounts use Cursor included usage through the official SDK (legacy monthly plans show the Grok / Composer and Other-models pools; a shared weekly plan shows one pool). When a former Grok account's email matches the SuperGrok sign-in, its model requests go to xAI Responses and charge the SuperGrok weekly quota; the card shows that charged weekly meter directly. A broken or mismatched xAI sign-in reports an error instead of silently spending Cursor included usage. **Refresh catalog** also refreshes quota. No Cursor or Grok Build CLI is needed. A previous Cursor OAuth login cannot be used by the SDK, so sign in again after upgrading. DSH tools are offered through the SDK's custom-tool bridge or xAI Responses function tools, so they still run through DSH's sandbox, approval and tool cards.
+- **SuperGrok (xAI):** click **xAI sign-in** and enter the displayed code on the xAI page. One xAI login is stored; after sign-in the card shows the SuperGrok weekly quota. Model requests use pi-ai's official xAI Responses provider and charge that weekly quota. **Refresh catalog** refreshes models and quota.
+- **Grok Build (Cursor):** click **Browser sign-in** and authorize on the Grok Build page. The official SDK mints a user API key and the plugin stores it in DeepSeek Harness's credential store; each sign-in adds an account to the card. Use **Add account** for the second account, **Use** to switch the active one and **Sign out** to remove one. Accounts show the Cursor included-usage quota: legacy Cursor plans show the two monthly Grok / Composer and Other-models pools, shared-weekly plans show one pool. **Refresh catalog** also refreshes quota. No Cursor or Grok Build CLI is needed. DSH tools are offered through the SDK's custom-tool bridge, so they still run through DSH's sandbox, approval and tool cards.
 - **OpenCode:** reads the login state saved by the local OpenCode CLI (no CLI process is started), lists its distinct accounts, and lets you switch with **Use**. Without a login it uses the smaller anonymous free pool, rate-limited per IP address.
 - **OpenRouter, Agnes:** paste an API key on the card to add an account; each provider can hold several keys with **Add key**, **Use** and **Remove**. OpenRouter's free catalogue is visible before you add a key; chatting needs one.
 
@@ -65,29 +67,37 @@ Changes to checkboxes and switches save automatically after a short pause.
 
 ## Use
 
-Choose a workspace, then pick a model from the model picker as usual. Each provider shows only the models checked on its card; unchecked models stay on the settings page so you can turn them back on. Refreshing a catalogue keeps your selections. After changing the model list, start a new session to be sure the picker has the update.
+Choose a workspace, then pick a model from the model picker as usual. The picker lists two independent Grok providers:
 
-Grok Build models appear after the official SDK sign-in. Each account uses the local SDK session catalog for its own login, and available models can differ (the SuperGrok account has only its locked Grok 4.7: 256k context, medium reasoning effort, Fast off). Former Grok accounts list only models the xAI endpoint serves. The picker shows the active account's catalog. Use **Refresh catalog** after adding or switching accounts, and start a new session to refresh the picker.
+- **SuperGrok (xAI):** uses SuperGrok subscription quota; its models come from pi-ai's official xAI catalogue, with reasoning efforts selectable per model.
+- **Grok Build (Cursor):** uses Cursor SDK accounts and Cursor included usage; its models come from the active account's SDK catalog.
 
-Tool calls always run through DeepSeek Harness. For Cursor accounts, the plugin exposes the active DSH tools to the local SDK run as in-process custom tools. For former Grok accounts, the SuperGrok route sends the tools to xAI Responses as regular function tools. When the model calls one, DSH receives a normal tool call, executes it under the usual sandbox and approval rules, and returns the result to the model.
+Each provider shows only the models checked on its card; unchecked models stay on the settings page so you can turn them back on. Refreshing a catalogue keeps your selections. After changing the model list, start a new session to be sure the picker has the update.
+
+Grok Build (Cursor) models appear after the official SDK sign-in. Each Cursor account uses the local SDK session catalog for its own login, and available models can differ (the old SuperGrok SDK login is locked to Grok 4.7: 256k context, medium reasoning effort, Fast off). The picker shows the active Cursor account's catalog. Sessions saved by the earlier merged-card version belong to the Cursor SDK route; to use SuperGrok quota, pick a **SuperGrok (xAI)** model in the picker or start a new session.
+
+Tool calls always run through DeepSeek Harness. Grok Build (Cursor) exposes the active DSH tools to the local SDK run as in-process custom tools; SuperGrok (xAI) sends tools to xAI Responses as regular function tools. When the model calls one, DSH receives a normal tool call, executes it under the usual sandbox and approval rules, and returns the result to the model.
 
 ## Where your credentials live
 
-- API keys are stored in DeepSeek Harness credentials, not in the settings file. That includes every user API key minted by the official Grok Build SDK sign-in. Only account ids, emails and expiry dates go to the browser settings page.
-- The SuperGrok / xAI OAuth token, subscription tokens and the plugin's logs are stored under `$DSH_HOME/subscriptions-lite/` (default `~/.dsh`); the directory is created with mode `0700` and the files with `0600`. Do not share or commit that directory.
+- Cursor SDK user API keys are stored in DeepSeek Harness credentials, not in the settings file. Only account ids, emails and expiry dates go to the browser settings page.
+- The SuperGrok / xAI OAuth token and the plugin's logs are stored under `$DSH_HOME/subscriptions-lite/` (default `~/.dsh`); the directory is created with mode `0700` and the files with `0600`. Do not share or commit that directory.
 - Nothing is sent anywhere except the provider you are calling.
 
 ## Limitations
 
 - Disabling one provider does not affect the others.
+- SuperGrok currently stores one xAI login (`xai.json`); signing in to another account replaces it, so multiple SuperGrok logins cannot be kept at once.
 - Some OpenRouter free models are limited to approved clients and return 403 or 429.
 - OpenCode requests carry the client version that service expects; a change on its side can reject requests until the plugin is updated.
 - OpenCode token refresh uses the CLI's device-grant endpoint. If refresh fails, the stored token is used, then the anonymous pool.
-- Cursor accounts use the official SDK's **local** mode, not its cloud or CLI mode; former Grok / SuperGrok accounts use pi-ai's official xAI provider Responses API. The `@cursor/sdk` package and its platform runtime are installed as npm dependencies under their own license (not MIT); they are not vendored into this MIT project.
-- Each Grok Build account shows the meter its requests actually charge. Cursor accounts read the SDK included-usage quota through Cursor CLI's read-only `DashboardService/GetCurrentPeriodUsage` endpoint; the account key is exchanged for an access token and the cycle length distinguishes a shared weekly pool from legacy monthly two-pool plans. When a former Grok / SuperGrok account has an SDK access token with the `grok|` origin and its email matches the saved xAI login, requests go through xAI Responses and charge the SuperGrok weekly quota; the same xAI login reads the CLI-proxy billing API. On 2026-12-28 the SuperGrok weekly meter was 78% while the Cursor auto pool was 100% and returned Cursor's usage-limit error; routing to xAI then completed a real stream. The xAI token and email lookup refresh automatically. These are not documented public SDK APIs and may change. A failed read is shown per account and does not affect other accounts or model calls. Quota is cached for about a minute; **Refresh catalog** forces a refresh.
-- Account switching is explicit. It affects the next turn; an already running turn keeps the account it started with. There is no automatic account failover.
-- A fresh local SDK agent is built from the DSH transcript for each new user turn; former Grok / SuperGrok turns send the full DSH transcript to xAI Responses. Compaction, history edits and branches are therefore reflected automatically. Model ids saved by the previous reverse-engineered Cursor adapter or the retired `xai-sub` provider may not exist in the new catalog; start a new session or pick a current Grok Build model after upgrading.
-- The xAI OAuth file (`$DSH_HOME/subscriptions-lite/xai.json`) authenticates SuperGrok model calls and reads the SuperGrok weekly quota. Its token refreshes automatically, and the bottom of the Grok Build card can sign it in again or out.
+- Grok Build (Cursor) uses the official SDK's **local** mode, not its cloud or CLI mode. The `@cursor/sdk` package and its platform runtime are installed as npm dependencies under their own license (not MIT); they are not vendored into this MIT project.
+- SuperGrok (xAI) uses pi-ai's official xAI provider and Responses API; both model calls and the weekly quota check read the OAuth token in `xai.json`. The xAI token refreshes automatically.
+- Quota display: Grok Build (Cursor) reads Cursor CLI's read-only `DashboardService/GetCurrentPeriodUsage` included-usage endpoint; SuperGrok reads the xAI CLI-proxy billing endpoint. These are not documented public APIs and may change. A failed read only affects its account or card. Quota is cached for about a minute; **Refresh catalog** forces a refresh.
+- Measured 2026-12-28: Gmail's Cursor auto pool was 100% and a session received `You've hit your usage limit ... Get Cursor Pro`, while xAI billing showed 78% SuperGrok weekly usage. With SuperGrok split into its own provider, a real xAI Responses stream succeeded and Cursor included usage did not move.
+- Model catalogues: Grok Build (Cursor) reads the SDK local-session `AiService/AvailableModels` catalogue (`lockedSelection` limits the old SuperGrok SDK account's usable variants); SuperGrok uses pi-ai's official xAI model catalogue.
+- Switching providers or Cursor accounts is explicit. It affects the next new turn; an already running turn keeps the provider and account it started with.
+- A fresh local SDK agent is built from the DSH transcript for each new user turn; SuperGrok turns send the full DSH transcript to xAI Responses. Compaction, history edits and branches are therefore reflected automatically.
 
 ## Troubleshooting
 
@@ -102,12 +112,12 @@ Tool calls always run through DeepSeek Harness. For Cursor accounts, the plugin 
 - **The page says it cannot create a default workspace:** that is Harness itself; pick a folder with **Choose workspace**.
 - **No Subscriptions page after installing:** refresh the page. If it is still missing, the plugin failed to load; the error is appended to `/tmp/dsh-plugin-load-err.log`.
 - **OpenCode answers 429 (`FreeUsageLimitError`):** the anonymous pool is limited per IP address. Sign in with the OpenCode CLI (`opencode auth login`) or wait and try again.
-- **After upgrading, Grok Build shows as signed out, or my old Grok card disappeared:** the old Cursor OAuth login cannot be used by the official SDK, and the old Grok card is now part of Grok Build. Click **Browser sign-in** once for each account (former Cursor and former Grok); the new SDK keys replace the old stored credential. A former Grok account also needs **SuperGrok (xAI)** signed in at the bottom of the card to use the SuperGrok weekly quota. No separate CLI sign-in is needed.
-- **How do I add my second account?** Click **Add account**. If the browser reuses the previous sign-in, switch accounts there (or use another browser profile) and complete the page; the account is added when it returns. Select **Use** beside the account that should serve new turns.
+- **A session says `You've hit your usage limit ... Get Cursor Pro` while SuperGrok still has quota:** that session uses the **Grok Build (Cursor)** provider and Cursor included usage. Pick the **SuperGrok (xAI)** provider and model in the picker; they are now separate cards and providers.
+- **After upgrading, SuperGrok sign-in is not in the Grok Build card:** the cards are split. Use **xAI sign-in** on the **SuperGrok (xAI)** card; **Grok Build (Cursor)** only manages Cursor SDK accounts. The old Cursor OAuth login cannot be used by the SDK, so Cursor accounts still need a fresh browser sign-in.
+- **Can SuperGrok use multiple accounts?** Not currently: one xAI login is stored. Sign out and sign in with the other account.
+- **Why does Grok 4.7 have different reasoning choices per provider?** Grok Build (Cursor)'s SDK catalogue locks the old SuperGrok login to medium; SuperGrok (xAI) uses the official xAI catalogue and offers low / medium / high / xhigh.
 - **Grok Build has no models after signing in or switching accounts:** click **Refresh catalog**, then start a new session so the model picker reloads. If the catalog still fails, sign out of that account and add it again.
-- **A session says `You've hit your usage limit ... Get Cursor Pro` while SuperGrok still has quota:** that request used Cursor SDK included usage. A former Grok account must also be added as a Grok Build account, have **SuperGrok (xAI)** signed in at the bottom of the card, and have a matching email before the plugin routes its model requests to xAI Responses; the card then shows the SuperGrok weekly meter as its main quota. Cursor-only accounts still charge only Cursor included usage.
-- **Why does my SuperGrok account show only Grok 4.7 at medium effort with no reasoning choices?** As measured on 2026-12-25/26: **your SuperGrok subscription is active; this is not a free account.** xAI's `/v1/settings` reports `subscription_tier_display: SuperGrok` and `/rest/subscriptions` is an active `GROK_PRO` subscription. The model catalogue still comes from the official SDK: the raw `AvailableModels` response had the full 60-model catalog (16 Grok 4.7 variants), but its `displayConfiguration.lockedSelection` pinned the usable choice to `grok-4.7`, `context=256k`, `reasoning_effort=medium`, `fast=false`; direct SDK requests with high / xhigh / low returned `Model unavailable on Free ... fixed settings`. `Free` here is only **Grok Build's model-entitlement tier**, not your xAI subscription status. Once matched to SuperGrok sign-in, actual requests for this model go through xAI Responses and charge the SuperGrok weekly quota. Getting more effort choices through the official service requires unifying the account to The X Subscription. See the [official Grok 4.7 docs](https://docs.grok.com/build/agents-window/help/models-and-usage/grok-4-7).
-- **A Grok Build run says `not signed in` or the model provider is unavailable:** confirm the Grok Build card is enabled and its account is not expired; for a former Grok account also confirm **SuperGrok (xAI)** shows signed in and the card does not report an xAI sign-in failure or email mismatch. Confirm the SDK dependency installed with the plugin. Do not install a Cursor CLI to fix it.
+- **A Grok Build run says `not signed in` or the provider is unavailable:** confirm the relevant card is enabled and signed in; for SuperGrok confirm its xAI login is still valid, for Cursor confirm the account is not expired and the SDK dependency installed with the plugin. Do not install a Cursor CLI to fix it.
 - **A newly checked model is not in the picker:** start a new session.
 
 ## Development
@@ -117,7 +127,7 @@ npm ci
 npm test
 ```
 
-Tests run without DeepSeek Harness installed; host modules and the official SDK's network side are stubbed or faked. The real `@cursor/sdk` is installed by `npm ci`, so the module-load tests also verify that dependency is present. See [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/cursor-sdk.md](docs/cursor-sdk.md).
+Tests run without DeepSeek Harness installed; host modules and the official SDK's network side are stubbed or faked. The real `@cursor/sdk` is installed by `npm ci`, so the module-load tests also verify that dependency is present. See [CONTRIBUTING.md](CONTRIBUTING.md), [docs/cursor-sdk.md](docs/cursor-sdk.md) and [docs/supergrok.md](docs/supergrok.md).
 
 ## License
 

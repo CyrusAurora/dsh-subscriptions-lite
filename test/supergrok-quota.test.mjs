@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { SuperGrokQuotaReader, SUPERGROK_BILLING_URL, SUPERGROK_USERINFO_URL, normalizeSuperGrokBilling } from '../lib/cursor-sdk/supergrok.js'
+import { SuperGrokQuotaReader, SUPERGROK_BILLING_URL, SUPERGROK_USERINFO_URL, normalizeSuperGrokBilling } from '../lib/xai-sub/supergrok.js'
 
 test('SuperGrok billing response keeps the weekly percentage and reset', () => {
   const value = normalizeSuperGrokBilling({ config: {

@@ -5,6 +5,7 @@
 import { appendFileSync } from 'node:fs'
 import { apply as applyOpencode } from './lib/opencode/index.js'
 import { apply as applyCursor } from './lib/cursor-sdk/index.js'
+import { apply as applyXai } from './lib/xai-sub/index.js'
 import { apply as applyControl } from './lib/control.js'
 import { apply as applyFreeApi } from './lib/free-api.js'
 
@@ -31,6 +32,7 @@ export function apply(ctx, config = {}) {
   }
   step('opencode', () => applyOpencode(ctx, config.opencode ?? {}))
   step('cursor', () => applyCursor(ctx, config.cursor ?? {}))
+  step('xai', () => applyXai(ctx))
   step('free-api', () => applyFreeApi(ctx))
   step('control', () => applyControl(ctx))
 }

@@ -26,11 +26,10 @@ const ENTRIES = [
   '../lib/cursor-sdk/transcript.js',
   '../lib/cursor-sdk/cursor-api.js',
   '../lib/cursor-sdk/quota.js',
-  '../lib/cursor-sdk/route.js',
-  '../lib/cursor-sdk/routed-adapter.js',
-  '../lib/cursor-sdk/supergrok.js',
-  '../lib/cursor-sdk/supergrok-auth.js',
-  '../lib/cursor-sdk/xai-adapter.js',
+  '../lib/xai-sub/adapter.js',
+  '../lib/xai-sub/index.js',
+  '../lib/xai-sub/supergrok.js',
+  '../lib/xai-sub/supergrok-auth.js',
 ]
 
 for (const entry of ENTRIES) {

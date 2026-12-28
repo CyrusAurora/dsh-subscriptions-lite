@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { mkdtempSync, readFileSync, rmSync, statSync, existsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { SuperGrokLoginCoordinator } from '../lib/cursor-sdk/supergrok-auth.js'
+import { SuperGrokLoginCoordinator } from '../lib/xai-sub/supergrok-auth.js'
 
 test('SuperGrok device login saves a 0600 token file and notifies the provider to republish', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'supergrok-auth-'))
