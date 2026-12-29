@@ -28,13 +28,15 @@ dsh --version
 
 不想全局安装，就把下面每条命令里的 `dsh` 换成 `npx -y @deepseek-ai/dsh`。
 
-**2. 安装插件。** 插件按 profile 安装：`web` 是 `dsh web` 使用的 profile，DSH 桌面版使用 `desktop` profile。桌面版在应用内的 **插件** 页安装（本地目录就选择 clone 出来的目录）；如果在终端里给桌面版安装，把下面命令的 `--profile web` 换成 `--profile desktop`。DeepSeek Harness 0.4.0-rc.1 需要从 GitHub 的 `main` 分支安装（截至 2026-12-28，npm 上的 0.5.4 仍只兼容 DSH 0.3）：
+**2. 安装插件。** 插件按 profile 安装：`web` 是 `dsh web` 使用的 profile，DSH 桌面版使用 `desktop` profile。桌面版在应用内的 **插件** 页安装（本地目录就选择 clone 出来的目录）；如果在终端里给桌面版安装，把下面命令的 `--profile web` 换成 `--profile desktop`。从 npm 安装 0.6.0，支持 DeepSeek Harness 0.4.0-rc.1 及之后兼容的 0.4 版本：
 
 ```sh
-dsh plugin --profile web add github:CyrusAurora/dsh-subscriptions-lite
+dsh plugin --profile web add dsh-subscriptions-lite@0.6.0
 ```
 
-在 DSH 桌面版里，同样可以在 **插件 → 添加插件** 中填写这个 GitHub 来源。不需要发布 tag。profile 的锁文件会记录安装时的提交，之后 GitHub 上的新提交不会自动改变已安装版本；想更新时从同一个 GitHub 来源卸载后重新安装即可。
+在 DSH 桌面版里，可以在 **插件 → 添加插件** 中填写相同的包名和版本。pnpm 可能跳过发布不满 24 小时的版本，指定版本号就不会跳过；上面的命令写明了版本，可以直接安装。
+
+如果要从 GitHub 安装最新代码，运行 `dsh plugin --profile web add github:CyrusAurora/dsh-subscriptions-lite`。profile 的锁文件会记录安装时的提交；想更新时从同一个 GitHub 来源卸载后重新安装即可。
 
 也可以从本地目录安装。本地安装是链接到这个目录，所以依赖要装在这个目录里：
 
