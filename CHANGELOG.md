@@ -2,6 +2,7 @@
 
 ## 0.6.0 – 2026-12-29
 
+- Publish newer package versions from `main` automatically after the publish workflow's tests pass; existing tag and GitHub Release triggers remain.
 - Published to npm for DeepSeek Harness 0.4.0-rc.1 and later compatible 0.4 releases. Both READMEs now show the npm install command, with the version named for immediate installation through pnpm.
 - Fixed Grok Build (Cursor) tool calls stalling when no other active handle kept the Node.js process alive: the tool-call handoff timer now keeps the process alive until the active stream hands the call to DSH.
 - Split the merged Grok Build card into two independent providers and settings cards: **SuperGrok (xAI)** (provider `xai-sub`) owns xAI device login, pi-ai's official xAI catalogue and Responses inference, and the SuperGrok weekly quota; **Grok Build (Cursor)** (provider `cursor-subscription`) owns Cursor SDK browser accounts, the local SDK catalog and Cursor included usage. Removed the implicit email-based SuperGrok routing; sessions from the merged version stay on the Cursor SDK provider, so choose a SuperGrok (xAI) model to use the xAI subscription. Settings gain a separate `xai` provider/hidden-model namespace.

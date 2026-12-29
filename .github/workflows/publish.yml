@@ -7,6 +7,7 @@ on:
   release:
     types: [published]
   push:
+    branches: [main]
     tags: ['v*']
   workflow_dispatch:
     inputs:
@@ -18,8 +19,9 @@ on:
 permissions:
   contents: read
 
+# Serialize all triggers so only one run can check and publish a version at a time.
 concurrency:
-  group: publish-${{ github.event.release.tag_name || inputs.tag || github.ref_name }}
+  group: publish-npm
   cancel-in-progress: false
 
 jobs:
@@ -35,13 +37,20 @@ jobs:
         env:
           TAG: ${{ github.event.release.tag_name || inputs.tag || github.ref_name }}
         run: |
+          if [ "$GITHUB_EVENT_NAME" = "push" ] && [ "$GITHUB_REF" = "refs/heads/main" ]; then
+            echo "ref=$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           case "$TAG" in
-            v[0-9]*) echo "tag=$TAG" >> "$GITHUB_OUTPUT" ;;
+            v[0-9]*)
+              echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+              echo "ref=$TAG" >> "$GITHUB_OUTPUT"
+              ;;
             *) echo "Not a version tag: $TAG" >&2; exit 1 ;;
           esac
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ steps.tag.outputs.tag }}
+          ref: ${{ steps.tag.outputs.ref }}
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -51,6 +60,7 @@ jobs:
           registry-url: https://registry.npmjs.org
       - run: npm ci
       - name: Verify tag matches package version
+        if: steps.tag.outputs.tag != ''
         env:
           TAG: ${{ steps.tag.outputs.tag }}
         run: |
@@ -61,14 +71,62 @@ jobs:
           fi
       - run: npm test
       - run: npm pack --dry-run
-      - name: Skip if this version is already on npm
+      - name: Check whether this version should be published
         id: check
+        env:
+          AUTO: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
         run: |
-          NAME="$(node -p "require('./package.json').name")"
-          VERSION="$(node -p "require('./package.json').version")"
-          if npm view "$NAME@$VERSION" version >/dev/null 2>&1; then
-            echo "$NAME@$VERSION is already published; nothing to do."
-            echo "skip=true" >> "$GITHUB_OUTPUT"
-          fi
+          node <<'NODE'
+          const fs = require('node:fs');
+          const { name, version } = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+
+          function parse(v) {
+            const m = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-([0-9A-Za-z.-]+))?(?:\+[0-9A-Za-z.-]+)?$/.exec(v);
+            if (!m) throw new Error('Invalid version: ' + v);
+            return { core: m.slice(1, 4).map(BigInt), pre: m[4] ? m[4].split('.') : [] };
+          }
+          function cmp(a, b) { return a === b ? 0 : a > b ? 1 : -1; }
+          function compare(a, b) {
+            const x = parse(a), y = parse(b);
+            for (let i = 0; i < 3; i++) {
+              const c = cmp(x.core[i], y.core[i]);
+              if (c) return c;
+            }
+            if (!x.pre.length || !y.pre.length) return cmp(y.pre.length ? 1 : 0, x.pre.length ? 1 : 0);
+            for (let i = 0; i < Math.max(x.pre.length, y.pre.length); i++) {
+              const p = x.pre[i], q = y.pre[i];
+              if (p === undefined) return -1;
+              if (q === undefined) return 1;
+              if (p === q) continue;
+              const pn = /^\d+$/.test(p), qn = /^\d+$/.test(q);
+              if (pn && qn) return cmp(BigInt(p), BigInt(q));
+              if (pn !== qn) return pn ? -1 : 1;
+              return cmp(p, q);
+            }
+            return 0;
+          }
+
+          (async () => {
+            const response = await fetch('https://registry.npmjs.org/' + encodeURIComponent(name), {
+              headers: { Accept: 'application/json', 'Cache-Control': 'no-cache' },
+              signal: AbortSignal.timeout(30000),
+            });
+            if (!response.ok) throw new Error('Cannot read ' + name + ' from npm: HTTP ' + response.status);
+            const data = await response.json();
+            if (!data.versions || !data['dist-tags']) throw new Error('Unexpected npm metadata for ' + name);
+            let skip = false;
+            const latest = data['dist-tags'].latest;
+            if (Object.prototype.hasOwnProperty.call(data.versions, version)) {
+              console.log(name + '@' + version + ' is already published; nothing to do.');
+              skip = true;
+            } else if (process.env.AUTO === 'true' && latest && compare(version, latest) <= 0) {
+              console.log(name + '@' + version + ' is not newer than npm latest ' + latest + '; nothing to do.');
+              skip = true;
+            } else {
+              console.log('Publishing ' + name + '@' + version + ' (npm latest: ' + (latest || 'none') + ').');
+            }
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, 'skip=' + skip + '\n');
+          })().catch(error => { console.error(error.message); process.exitCode = 1; });
+          NODE
       - run: npm publish --provenance --access public
-        if: steps.check.outputs.skip != 'true'
+        if: steps.check.outputs.skip == 'false'
