@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.2 – 2026-12-31
+
+- Force the transitive `ws` dependency to 8.23.4 so the published package does not include the high-severity advisories in 8.23.2.
+- The publish workflow audits production dependencies before publishing, and creates a GitHub Release for the version it publishes.
+
 ## 0.6.1 – 2026-12-31
 
 - Plugin manager descriptions in English and Chinese now match the split providers: SuperGrok (xAI) and Grok Build (Cursor) are separate, with where to open the page and the main limits.
