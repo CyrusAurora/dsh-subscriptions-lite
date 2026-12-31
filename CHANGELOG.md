@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.3 – 2026-12-31
+
+- Fixed a load failure introduced in 0.6.1. The OpenCode profile omitted `requestImageBudgetCount`, so the image-budget guard added in 0.6.1 threw while the plugin was loading and the whole plugin row failed to register. 0.6.1 and 0.6.2 are affected; 0.6.0 and earlier are not.
+- Added a test that builds the OpenCode adapter. The existing load check only imported the module, so it stayed green.
+
 ## 0.6.2 – 2026-12-31
 
 - The repository lockfile now resolves the transitive `ws` dependency to 8.23.4 instead of 8.23.2, which has high-severity advisories. Installs resolve `ws` through `@earendil-works/pi-ai`'s `^8.21.0` range; the override applies to this repository's own install and audit only.

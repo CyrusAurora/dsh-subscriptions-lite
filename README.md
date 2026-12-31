@@ -36,10 +36,10 @@ The published npm package supports DeepSeek Harness `^0.4.0-rc.1`, including `0.
 dsh plugin --profile web add dsh-subscriptions-lite
 ```
 
-pnpm may skip a release published less than 24 hours ago unless the version is named. To install 0.6.2 immediately:
+pnpm may skip a release published less than 24 hours ago unless the version is named. To install 0.6.3 immediately:
 
 ```sh
-dsh plugin --profile web add dsh-subscriptions-lite@0.6.2
+dsh plugin --profile web add dsh-subscriptions-lite@0.6.3
 ```
 
 In DSH Desktop, enter the same package name and version in **Plugins → Add plugin**.
