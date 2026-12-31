@@ -2,7 +2,7 @@
 
 ## 0.6.2 – 2026-12-31
 
-- Force the transitive `ws` dependency to 8.23.4 so the published package does not include the high-severity advisories in 8.23.2.
+- The repository lockfile now resolves the transitive `ws` dependency to 8.23.4 instead of 8.23.2, which has high-severity advisories. Installs resolve `ws` through `@earendil-works/pi-ai`'s `^8.21.0` range; the override applies to this repository's own install and audit only.
 - The publish workflow audits production dependencies before publishing, and creates a GitHub Release for the version it publishes.
 
 ## 0.6.1 – 2026-12-31
