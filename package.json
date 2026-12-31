@@ -1,6 +1,6 @@
 {
   "name": "dsh-subscriptions-lite",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "type": "module",
   "description": "A plugin for DeepSeek Harness with SuperGrok (xAI), multi-account Grok Build (Cursor SDK), OpenCode, and multi-key OpenRouter and Agnes free APIs as providers.",
   "author": "CyrusAurora",

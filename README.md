@@ -28,15 +28,29 @@ dsh --version
 
 To skip the global install, replace `dsh` with `npx -y @deepseek-ai/dsh` in every command below.
 
-**2. Add the plugin.** Plugins are installed per profile. `web` is the profile `dsh web` starts; the DSH Desktop app uses the `desktop` profile. In DSH Desktop, add the plugin from its built-in **Plugins** page (for a local install, choose the checkout directory). In a terminal, use `--profile desktop` instead of `--profile web` for Desktop. Install 0.6.0 from npm, which supports DSH 0.4.0-rc.1 and later compatible 0.4 releases:
+**2. Add the plugin.** Plugins are installed per profile. `web` is the profile `dsh web` starts; the DSH Desktop app uses the `desktop` profile. In DSH Desktop, add the plugin from its built-in **Plugins** page (for a local install, choose the checkout directory). In a terminal, use `--profile desktop` instead of `--profile web` for Desktop.
+
+The published npm package supports DeepSeek Harness `^0.4.0-rc.1`, including `0.4.0-rc.2`. Install the latest release:
 
 ```sh
-dsh plugin --profile web add dsh-subscriptions-lite@0.6.0
+dsh plugin --profile web add dsh-subscriptions-lite
 ```
 
-In DSH Desktop, enter the same package name and version in **Plugins → Add plugin**. pnpm may skip releases published less than 24 hours ago unless you specify the version; the command above names it, so you can install immediately.
+pnpm may skip a release published less than 24 hours ago unless the version is named. To install 0.6.1 immediately:
 
-To install the latest code from GitHub instead, use `dsh plugin --profile web add github:CyrusAurora/dsh-subscriptions-lite`. The profile lockfile records the commit that was installed; remove and reinstall the plugin from the same GitHub source to pick up newer commits.
+```sh
+dsh plugin --profile web add dsh-subscriptions-lite@0.6.1
+```
+
+In DSH Desktop, enter the same package name and version in **Plugins → Add plugin**.
+
+To install this repository's latest commit instead:
+
+```sh
+dsh plugin --profile web add github:CyrusAurora/dsh-subscriptions-lite
+```
+
+A GitHub install records the commit in the profile lockfile, so later pushes do not change it; remove and reinstall from the same source to pick up newer commits. Pushes to `main` publish a newer package version to npm after tests pass.
 
 Or from a local checkout. A local install links to the checkout, so its dependencies must be installed there:
 
