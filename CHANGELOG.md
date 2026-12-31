@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.4 – 2026-12-31
+
+- Removed the plugin-side image-budget guard from the OpenCode and free API routes. The host sizes request images itself; a check that throws while the plugin loads can only take the whole plugin down. The budget fields are the same on all three routes.
+- A test now checks that every route's image budget fields are complete, so a bad constant fails in CI instead of at load.
+
 ## 0.6.3 – 2026-12-31
 
 - Fixed a load failure introduced in 0.6.1. The OpenCode profile omitted `requestImageBudgetCount`, so the image-budget guard added in 0.6.1 threw while the plugin was loading and the whole plugin row failed to register. 0.6.1 and 0.6.2 are affected; 0.6.0 and earlier are not.

@@ -82,16 +82,3 @@ test('the request carries the provider identity headers', async () => {
     assert.equal(seen.headers.authorization, 'Bearer k')
   } finally { restore() }
 })
-
-test('free-api profile runs the image-budget guard before it is returned', async () => {
-  const { assembleFreeProfile } = await import('../lib/free-api.js')
-  const { assertImageBudget } = await import('../lib/image-budget.js')
-  const profile = assembleFreeProfile({ id: 'agnes-free', name: 'Agnes' }, { id: 'pi' })
-  assert.equal(profile.provider, 'agnes-free')
-  assert.equal(profile.piProvider.id, 'pi')
-  assert.equal(assertImageBudget(profile, 'free-api agnes-free'), 786432)
-  assert.throws(
-    () => assembleFreeProfile({ id: 'agnes-free', name: 'Agnes' }, { id: 'pi' }, { maxRequestImageBytes: 20971520 }),
-    /requestImageBudgetCount/,
-  )
-})

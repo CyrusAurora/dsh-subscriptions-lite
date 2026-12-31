@@ -31,3 +31,14 @@ test('a budget that allocates less than one byte is rejected', () => {
   const tiny = { maxRequestImageBytes: 3, requestImageBudgetCount: 20, requestImageMaxBytes: 1048576 }
   assert.throws(() => assertImageBudget(tiny, 'x'), /resolved image budget is 0/)
 })
+
+test('every route declares a complete image budget', async () => {
+  const { register } = await import('node:module')
+  register('./stub-loader.mjs', import.meta.url)
+  const { REQUEST_IMAGE_BUDGETS: free } = await import('../lib/free-api.js')
+  const { REQUEST_IMAGE_BUDGETS: xai } = await import('../lib/xai-sub/adapter.js')
+  const { REQUEST_IMAGE_BUDGETS: opencode } = await import('../lib/opencode/index.js')
+  for (const [route, budgets] of Object.entries({ free, xai, opencode })) {
+    assert.equal(resolveImageBytes(budgets), 786432, route)
+  }
+})
